@@ -396,15 +396,17 @@ h1 {
   .hero-centred .portrait { margin-inline: auto; }
 }
 /* a paper's links: the same hairline as links in the text, darkening left to right on hover */
-.paper a, .paper-toggle {
+.paper a, .news-paper, .paper-toggle {
   padding-bottom: 1px;
   background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat,
               linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
   transition: background-size 350ms var(--ease), color 200ms var(--ease);
 }
-.paper a:hover, .paper-toggle:hover, .paper-toggle[aria-expanded="true"] { background-size: 100% 1px, 100% 1px; }
-.paper a.is-touched, .paper-toggle.is-touched { background-size: 100% 1px, 100% 1px; }
+.paper a:hover, .news-paper:hover, .paper-toggle:hover, .paper-toggle[aria-expanded="true"] { background-size: 100% 1px, 100% 1px; }
+.paper a.is-touched, .news-paper.is-touched, .paper-toggle.is-touched { background-size: 100% 1px, 100% 1px; }
 /* the lines keep their 4px apart, as margins so that a closed abstract adds nothing under the links */
+/* a paper title in a News line: the weight it has in Publications */
+.news-paper { font-weight: var(--w-heading); }
 .paper { gap: 0; }
 .paper > p + p { margin-top: 4px; }
 /* the links sit on a line of their own, in the same type as the date */
@@ -519,7 +521,7 @@ h1 {
   <section id="publications" class="section">
     <h2>Publications</h2>
     <ul class="dated-list">
-      <li><time datetime="2026-11">Nov 2026</time><div class="paper"><p class="paper-title"><a href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a></p><p><strong>Hong Jun Lee</strong>, Ziyan Wang, Jun Wang, Stefanos Leonardos, Yali Du</p><p>AAMAS 2027</p><p class="paper-links"><a href="https://arxiv.org/abs/2611.08335" aria-label="Discovering Update Rules for Opponent-Shaping in General-Sum Games on arXiv">arXiv</a><a href="https://arxiv.org/pdf/2611.08335" aria-label="PDF of Discovering Update Rules for Opponent-Shaping in General-Sum Games">PDF</a><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="abstract-2611-08335">Abstract</button><a class="paper-cite" href="https://arxiv.org/bibtex/2611.08335" title="Copy the BibTeX citation" aria-live="polite" data-bibtex="@misc{lee2026discoveringupdaterulesopponent,&#10;      title={Discovering Update Rules for Opponent-Shaping in General-Sum Games},&#10;      author={Hong Jun Lee and Ziyan Wang and Jun Wang and Stefanos Leonardos and Yali Du},&#10;      year={2026},&#10;      eprint={2611.08335},&#10;      archivePrefix={arXiv},&#10;      primaryClass={cs.LG},&#10;      url={https://arxiv.org/abs/2611.08335},&#10;}">BibTeX</a></p><div class="paper-abstract" id="abstract-2611-08335"><div><p>In general-sum games, self-interested learners can reach outcomes that are poor for everyone, which has motivated methods that shape the opponent’s learning. Methods like Learning with Opponent-Learning Awareness (LOLA), which differentiates through the opponent’s learning process, and Model-Free Opponent Shaping (M-FOS), which uses model-free optimisation methods for long-horizon opponent shaping, have enabled mutual cooperation and exploitation of learners. However, these methods require access to the opponent’s parameters, policy, rewards or learning rule during deployment. In single-agent reinforcement learning, update rules discovered by meta-learning have achieved state-of-the-art results (e.g. DiscoRL). These rules are separate from the policy they train and read only the agent’s own experience. We hereby extend this framework to general-sum settings by introducing Discovered Update Rule for Opponent Shaping (DUOS). To the best of our knowledge, this is the first method to discover an update rule for an agent in general-sum games. DUOS meta-trains the rule to maximise the agent’s expected return over its lifetime, and updates an inner network using the agent’s own experience. We show that our discovered rule exhibits behaviour consistent with opponent shaping without reading opponent policies or parameters, and ranks 1st in normalised mean score and 1st in self-play among tournament entrants.</p></div></div></div></li>
+      <li><time datetime="2026-11">Nov 2026</time><div class="paper"><p class="paper-title"><a href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a></p><p><strong>Hong Jun Lee</strong>, Ziyan Wang, Jun Wang, Stefanos Leonardos, Yali Du</p><p>AAMAS 2027</p><p class="paper-links"><a href="https://arxiv.org/abs/2611.08335" aria-label="Discovering Update Rules for Opponent Shaping in General-Sum Games on arXiv">arXiv</a><a href="https://arxiv.org/pdf/2611.08335" aria-label="PDF of Discovering Update Rules for Opponent Shaping in General-Sum Games">PDF</a><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="abstract-2611-08335">Abstract</button><a class="paper-cite" href="https://arxiv.org/bibtex/2611.08335" title="Copy the BibTeX citation" aria-live="polite" data-bibtex="@misc{lee2026discoveringupdaterulesopponent,&#10;      title={Discovering Update Rules for Opponent Shaping in General-Sum Games},&#10;      author={Hong Jun Lee and Ziyan Wang and Jun Wang and Stefanos Leonardos and Yali Du},&#10;      year={2026},&#10;      eprint={2611.08335},&#10;      archivePrefix={arXiv},&#10;      primaryClass={cs.LG},&#10;      url={https://arxiv.org/abs/2611.08335},&#10;}">BibTeX</a></p><div class="paper-abstract" id="abstract-2611-08335"><div><p>In general-sum games, self-interested learners can reach outcomes that are poor for everyone, which has motivated methods that shape the opponent’s learning. Methods like Learning with Opponent-Learning Awareness (LOLA), which differentiates through the opponent’s learning process, and Model-Free Opponent Shaping (M-FOS), which uses model-free optimisation methods for long-horizon opponent shaping, have enabled mutual cooperation and exploitation of learners. However, these methods require access to the opponent’s parameters, policy, rewards or learning rule during deployment. In single-agent reinforcement learning, update rules discovered by meta-learning have achieved state-of-the-art results (e.g. DiscoRL). These rules are separate from the policy they train and read only the agent’s own experience. We hereby extend this framework to general-sum settings by introducing Discovered Update Rule for Opponent Shaping (DUOS). To the best of our knowledge, this is the first method to discover an update rule for an agent in general-sum games. DUOS meta-trains the rule to maximise the agent’s expected return over its lifetime, and updates an inner network using the agent’s own experience. We show that our discovered rule exhibits behaviour consistent with opponent shaping without reading opponent policies or parameters, and ranks 1st in normalised mean score and 1st in self-play among tournament entrants.</p></div></div></div></li>
     </ul>
     <!--
     Publication list scaffolding, hidden until there is a paper. To restore it, delete the comment
@@ -557,7 +559,7 @@ h1 {
   <section id="news" class="section">
     <h2>News</h2>
     <ul class="dated-list">
-      <li><time datetime="2026-12">Dec 2026</time><p><a href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a> is accepted to AAMAS 2027!</p></li>
+      <li><time datetime="2026-12">Dec 2026</time><p><a class="news-paper" href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a> is accepted to AAMAS 2027!</p></li>
       <li><time datetime="2026-06">Jun 2026</time><p>Started my PhD at King’s College London.</p></li>
     </ul>
   </section>
@@ -608,7 +610,7 @@ h1 {
   // Phones have no pointer to hover with, so a tap stands in: whatever you tap shows its hover
   // effect until you tap somewhere else. A swipe to scroll does not count as a tap.
   (function () {
-    var HOVERABLE = '.interest-list li, .dated-list li, .portrait, .btn, .prose a, .brand, .nav-links a, .footer a';
+    var HOVERABLE = '.interest-list li, .dated-list li, .portrait, .btn, .prose a, .news-paper, .brand, .nav-links a, .footer a';
     var touched = null, start = null;
     document.addEventListener('pointerdown', function (e) {
       start = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
