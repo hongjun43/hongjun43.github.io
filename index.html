@@ -697,6 +697,16 @@ h1 {
     });
   })();
 </script>
+<script>
+  // Fetch the CV once the page has finished loading, so the CV button opens it from the browser's cache.
+  // (A script because Safari ignores <link rel="prefetch">.)
+  window.addEventListener('load', function () {
+    if (navigator.connection && navigator.connection.saveData) return;
+    window.setTimeout(function () {
+      fetch('cv.pdf', { priority: 'low' }).then(function (r) { return r.blob(); }).catch(function () {});
+    }, 300);
+  });
+</script>
 
 </body>
 </html>
