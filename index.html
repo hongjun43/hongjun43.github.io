@@ -842,7 +842,7 @@ h1 {
 <script>
   // Liquid Glass for the top bar. CSS alone can only blur what is behind an element (Safari has no way to
   // bend it), so the bar holds a live copy of the page, enlarged, and an SVG filter bends that copy
-  // near the rounded edge the way thick glass does. Without this script the bar is plain blurred glass.
+  // near the rounded edge the way thick glass does. Without this script the bar is plain blurred glass. Phones and tablets get it too.
   (function () {
     var ZOOM = 1.1;      // how much the glass enlarges the page behind it
     var BEZEL = 20;      // px: how far in from the edge the glass is curved
@@ -854,9 +854,8 @@ h1 {
     var M = 12;          // px of page kept around the bar, so the blur has something to work with
 
     var nav = document.querySelector('.nav'), glass = document.querySelector('.nav-glass');
-    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;                 // phones keep the plain blur
     var solid = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-    if (!glass || !fine || solid || !window.ResizeObserver) return;
+    if (!glass || solid || !window.ResizeObserver) return;
 
     var NS = 'http://www.w3.org/2000/svg', lens, page, map, box = null, twins = new WeakMap();
     function svg(name, attrs, parent) {
