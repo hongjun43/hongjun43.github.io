@@ -118,6 +118,21 @@ h1, h2, h3, p { margin: 0; }
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
 }
 @media (max-width: 850px) { .nav-glass { left: -12px; right: -6px; } }
+/* Liquid Glass (liquid.js): the bar shows its own enlarged, bent copy of the page in place of the plain blur. */
+.nav.has-lens .nav-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border-color: transparent; box-shadow: none; }
+.lens, .nav.has-lens .nav-glass::after { opacity: 0; transition: opacity 450ms var(--ease); }
+.nav.is-scrolled .lens, .nav.is-scrolled .nav-glass::after { opacity: 1; }
+.nav.has-lens .nav-glass { overflow: hidden; border: 0; }
+.nav.has-lens.is-scrolled .nav-glass { box-shadow: 0 1px 3px rgba(13, 13, 13, 0.08), 0 12px 32px rgba(13, 13, 13, 0.12); }
+.lens { position: absolute; inset: -12px; overflow: hidden; background: var(--background); filter: url(#liquid); }
+.lens-page { position: absolute; left: 0; top: 0; padding-top: var(--nav-height); transform-origin: 0 0; }
+/* the glass itself: a faint milky tint, a bright rim lit from the top left, and a shaded lower edge that gives it thickness */
+.nav.has-lens .nav-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.2));
+  box-shadow: inset 0 0 0 1px rgba(13, 13, 13, 0.09), inset 1.5px 2px 1px rgba(255, 255, 255, 0.95), inset -1.5px -2px 1px rgba(255, 255, 255, 0.75),
+              inset 0 -7px 12px -6px rgba(13, 13, 13, 0.16), inset 0 5px 10px -6px rgba(13, 13, 13, 0.08);
+}
 .nav-inner { position: relative; height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .brand, .nav-links { position: relative; }
 .brand { font-size: calc(17px * var(--fs)); font-weight: var(--w-heading); line-height: 1; letter-spacing: -0.03em; }   /* same weight as the name in the hero */
@@ -707,6 +722,133 @@ h1 {
     }, 300);
   });
 </script>
+<script>
+  // Liquid Glass for the top bar. CSS alone can only blur what is behind an element (Safari has no way to
+  // bend it), so the bar holds a live copy of the page, enlarged, and an SVG filter bends that copy
+  // near the rounded edge the way thick glass does. Without this script the bar is plain blurred glass.
+  (function () {
+    var ZOOM = 1.1;      // how much the glass enlarges the page behind it
+    var BEZEL = 20;      // px: how far in from the edge the glass is curved
+    var BEND = 30;       // px: how far the light is bent at the very edge
+    var RAINBOW = 0.06;  // how far red and blue separate at the edge (0 = none)
+    var BLUR = 3.5;      // px: softening in the middle, so the menu stays readable over text
+    var RIM_BLUR = 0.8;  // px: softening at the curved edge, kept low so the bending is crisp
+    var ANCHOR = 0.2;    // the point that stays put when enlarged, as a share of the width (0 = left end), near where lines begin
+    var M = 12;          // px of page kept around the bar, so the blur has something to work with
 
+    var nav = document.querySelector('.nav'), glass = document.querySelector('.nav-glass');
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;                 // phones keep the plain blur
+    var solid = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    if (!glass || !fine || solid || !window.ResizeObserver) return;
+
+    var NS = 'http://www.w3.org/2000/svg', lens, page, map, box = null, twins = new WeakMap();
+    function svg(name, attrs, parent) {
+      var el = document.createElementNS(NS, name);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(el);
+      return el;
+    }
+
+    // The filter: bend a crisp copy by what the map says, a little more for blue than for red, and lay it
+    // over a soft, unbent copy that shows in the flat middle.
+    function makeFilter() {
+      var root = svg('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' });
+      var f = svg('filter', { id: 'liquid', x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB' }, root);
+      svg('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: BLUR, result: 'soft' }, f);
+      svg('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: RIM_BLUR, result: 'crisp' }, f);
+      map = svg('feImage', { preserveAspectRatio: 'none', result: 'map' }, f);   // no x, y, width or height: Safari counts them from another origin; without them the map fills the bar
+      [['r', 1 - RAINBOW, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+       ['g', 1,           '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+       ['b', 1 + RAINBOW, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']].forEach(function (c) {
+        svg('feDisplacementMap', { 'in': 'crisp', in2: 'map', scale: 2 * BEND * c[1], xChannelSelector: 'R', yChannelSelector: 'G', result: 'moved-' + c[0] }, f);
+        svg('feColorMatrix', { 'in': 'moved-' + c[0], values: c[2], result: c[0] }, f);
+      });
+      svg('feBlend', { 'in': 'r', in2: 'g', mode: 'screen', result: 'rg' }, f);
+      svg('feBlend', { 'in': 'rg', in2: 'b', mode: 'screen', result: 'rgb' }, f);
+      svg('feColorMatrix', { 'in': 'map', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'rim-shape' }, f);   // blue = how much of the rim shows
+      svg('feComposite', { 'in': 'rgb', in2: 'rim-shape', operator: 'in', result: 'rim' }, f);
+      svg('feBlend', { 'in': 'rim', in2: 'soft', mode: 'normal', result: 'all' }, f);
+      svg('feColorMatrix', { 'in': 'all', type: 'saturate', values: 1.35 }, f);
+      document.body.appendChild(root);
+      return f;
+    }
+
+    // The map: red and green say how far each pixel looks sideways and up or down (128 = not at all).
+    // Inside the curved rim the look-up point moves towards the middle of the bar, most at the edge.
+    function drawMap(w, h) {
+      var W = w + 2 * M, H = h + 2 * M, r = h / 2;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, i = 0;
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++, i += 4) {
+        var px = x + 0.5 - M, py = y + 0.5 - M;
+        var dx = px - Math.min(Math.max(px, r), w - r), dy = py - r;     // from the capsule's middle line
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var t = Math.min(Math.max((r - len) / BEZEL, 0), 1);             // 0 at the edge, 1 where the glass is flat
+        var bend = 1 - Math.sqrt(1 - (1 - t) * (1 - t));                 // a round edge, steepest at the rim
+        d[i] = 128 - 127 * bend * dx / len; d[i + 1] = 128 - 127 * bend * dy / len; d[i + 2] = 255 * (1 - t * t * (3 - 2 * t)); d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL();
+    }
+
+    // The copy of the page. It is inert and hidden from screen readers, and follows every change to the original.
+    function pair(a, b) {
+      twins.set(a, b);
+      if (b.nodeType === 1) ['id', 'aria-controls', 'fetchpriority'].forEach(function (n) { b.removeAttribute(n); });
+      for (var i = 0; i < a.childNodes.length; i++) pair(a.childNodes[i], b.childNodes[i]);
+    }
+    function copyPage() {
+      page = document.createElement('div'); page.className = 'lens-page';
+      var parts = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
+      parts.forEach(function (el) {
+        var twin = el.cloneNode(true);
+        pair(el, twin); page.appendChild(twin);
+        new MutationObserver(function (changes) {
+          changes.forEach(function (m) {
+            var t = twins.get(m.target);
+            if (!t) return;
+            if (m.type === 'attributes') {
+              if (m.attributeName === 'id' || m.attributeName === 'aria-controls') return;
+              var v = m.target.getAttribute(m.attributeName);
+              if (v === null) t.removeAttribute(m.attributeName); else t.setAttribute(m.attributeName, v);
+            } else if (m.type === 'characterData') t.data = m.target.data;
+            else {
+              t.textContent = '';
+              m.target.childNodes.forEach(function (n) { var c = n.cloneNode(true); pair(n, c); t.appendChild(c); });
+            }
+          });
+        }).observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
+      });
+      lens = document.createElement('span'); lens.className = 'lens'; lens.inert = true;
+      lens.appendChild(page); glass.appendChild(lens);
+    }
+
+    function place() {   // keep the copy lined up with the page behind it, enlarged
+      if (!box) return;
+      var cx = box.w * ANCHOR + M, cy = box.h / 2 + M;
+      page.style.transform = 'translate(' + (cx - ZOOM * (box.left - M + cx)) + 'px,' +
+        (cy - ZOOM * (window.scrollY + box.top - M + cy)) + 'px) scale(' + ZOOM + ')';
+    }
+    function measure() {
+      var r = glass.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+      if (!w || !h) return;
+      if (!box || box.w !== w || box.h !== h) map.setAttribute('href', drawMap(w, h));
+      box = { w: w, h: h, left: r.left, top: 8 + glass.offsetTop };      // 8px: where the bar rests once it has dropped
+      page.style.width = document.documentElement.clientWidth + 'px';
+      place();
+    }
+
+    var filter;
+    function start() {
+      if (filter) return;
+      filter = makeFilter(); copyPage(); measure();
+      nav.classList.add('has-lens');
+      new ResizeObserver(measure).observe(glass);
+      window.addEventListener('resize', measure);
+      window.addEventListener('scroll', place, { passive: true });
+    }
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  })();
+</script>
 </body>
 </html>
