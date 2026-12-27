@@ -491,6 +491,13 @@ h1 {
 .prose a.is-touched, .paper a.is-touched, .news-paper.is-touched, .paper-toggle.is-touched { background-size: 100% 2px, 100% 1px; }
 .brand::after, .nav-links a:not(.btn)::after, .footer a::after { height: 2px; }
 
+.prose a, .paper a, .news-paper, .paper-toggle { background-position: 100% 100%, 0 100%; }
+.prose a:hover, .paper a:hover, .news-paper:hover, .paper-toggle:hover, .paper-toggle[aria-expanded="true"] { background-position: 0 100%, 0 100%; }
+.prose a.is-touched, .paper a.is-touched, .news-paper.is-touched, .paper-toggle.is-touched { background-position: 0 100%, 0 100%; }
+.brand::after, .nav-links a:not(.btn)::after, .footer a::after { right: 0; transform: scaleX(0); transform-origin: right; transition: transform 350ms var(--ease); }
+.brand:hover::after, .nav-links a:not(.btn):hover::after, .footer a:hover::after { transform: scaleX(1); transform-origin: left; }
+.brand.is-touched::after, .nav-links a:not(.btn).is-touched::after, .footer a.is-touched::after { transform: scaleX(1); transform-origin: left; }
+
 /* buttons rise towards the pointer with a slight spring, and settle when pressed */
 .btn { position: relative; transition: transform 380ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 300ms var(--ease), background-color 220ms ease, border-color 220ms ease, color 220ms ease; }
 .btn:hover { transform: translateY(-2.4px) scale(1.02); }
@@ -540,6 +547,8 @@ h1 {
 .btn.btn.can-copy.is-copied .swap .sign-done { opacity: 1; transform: none; }
 .actions .btn.is-copied, .nav-links .btn.is-copied { padding: 0; justify-content: center; }
 .copy-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn.is-copied .btn-word { font-size: 0.88em; }
+.actions .btn.btn.is-copied { gap: 5px; }
 </style>
 <script data-goatcounter="https://hongjun43.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <noscript><style>.paper-toggle { display: none; }</style></noscript>
@@ -742,8 +751,10 @@ h1 {
 <script>
   // The lines between sections turn black while the mouse pointer is on one, and for a moment whenever
   // one passes it, whether the mouse moves or the page scrolls under it; then they fade back.
+  // Phones have no pointer, so there a line lights up as it scrolls past the middle of the screen.
   (function () {
-    var HOLD = 300, NEAR = 8;   // ms a line stays black after the pointer leaves it; px around a line that count as on it
+    var phone = window.matchMedia('(hover: none)').matches;
+    var HOLD = phone ? 700 : 300, NEAR = 8;   // ms a line stays black after the pointer leaves it; px around a line that count as on it
     var lines = Array.prototype.slice.call(document.querySelectorAll('.hero, .section')).map(function (el) {
       return { el: el, near: false, side: 0, timer: 0 };
     });
@@ -754,11 +765,12 @@ h1 {
       l.timer = window.setTimeout(function () { if (!l.near) l.el.classList.remove('rule-lit'); }, HOLD);
     }
     function check() {
+      if (phone) pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
       lines.forEach(function (l) {
         var r = l.el.getBoundingClientRect(), y = r.bottom - 0.5;
         var along = !!pointer && pointer.x >= r.left && pointer.x <= r.right;
         var side = pointer ? (pointer.y < y ? -1 : 1) : 0, was = l.near;
-        l.near = along && Math.abs(pointer.y - y) <= NEAR;
+        l.near = !phone && along && Math.abs(pointer.y - y) <= NEAR;
         if (l.near || was || (along && l.side && side !== l.side)) light(l);   // on it, just left it, or passed it
         l.side = side;
       });
