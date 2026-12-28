@@ -120,15 +120,26 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 850px) { .nav-glass { left: -12px; right: -6px; } }
 /* Liquid Glass (liquid.js): the bar shows its own enlarged, bent copy of the page in place of the plain blur. */
 .nav.has-lens .nav-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border-color: transparent; box-shadow: none; }
-.lens, .nav.has-lens .nav-glass::after { opacity: 0; transition: opacity 450ms var(--ease); }
-.nav.is-scrolled .lens, .nav.is-scrolled .nav-glass::after { opacity: 1; }
-.nav.has-lens .nav-glass { overflow: hidden; border: 0; }
+.lens, .nav.has-lens .nav-glass::before, .nav.has-lens .nav-glass::after { opacity: 0; transition: opacity 450ms var(--ease); }
+.nav.is-scrolled .lens, .nav.has-lens.is-scrolled .nav-glass::before, .nav.is-scrolled .nav-glass::after { opacity: 1; }
+.nav.has-lens .nav-glass { overflow: hidden; border: 0; isolation: isolate; }
 .nav.has-lens.is-scrolled .nav-glass { box-shadow: 0 1px 3px rgba(13, 13, 13, 0.08), 0 12px 32px rgba(13, 13, 13, 0.12); }
-.lens { position: absolute; inset: -12px; overflow: hidden; background: var(--background); filter: url(#liquid); }
+.lens { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; overflow: hidden; background: var(--background); filter: url(#liquid); will-change: transform; }   /* a layer of its own, so Safari counts the filter's px from here, and scrolling redraws only the glass */
 .lens-page { position: absolute; left: 0; top: 0; padding-top: var(--nav-height); transform-origin: 0 0; }
+/* Safari drops the bend and the blur as soon as anything inside the copy gets a graphics layer of its own, so nothing in
+   there may be lifted onto one, move or fade. The figure is drawn in one piece, so it can go on playing. */
+.lens .portrait { transform: none; isolation: auto; }
+.lens :not(.paper-figure *), .lens :not(.paper-figure *)::before, .lens :not(.paper-figure *)::after { transition: none !important; animation: none !important; }
+/* over the bent copy: a blur that keeps the middle soft, so the menu stays readable, and lets the bending show at the edge */
+.nav.has-lens .nav-glass::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit;
+  -webkit-backdrop-filter: blur(3.5px) saturate(135%); backdrop-filter: blur(3.5px) saturate(135%);
+  -webkit-mask-image: linear-gradient(transparent 2px, #000 18px calc(100% - 18px), transparent calc(100% - 2px)); mask-image: linear-gradient(transparent 2px, #000 18px calc(100% - 18px), transparent calc(100% - 2px));
+}
 /* the glass itself: a faint milky tint, a bright rim lit from the top left, and a shaded lower edge that gives it thickness */
 .nav.has-lens .nav-glass::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit;
+  -webkit-backdrop-filter: blur(0.7px); backdrop-filter: blur(0.7px);   /* takes the jagged edge off the bending */
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.2));
   box-shadow: inset 0 0 0 1px rgba(13, 13, 13, 0.09), inset 1.5px 2px 1px rgba(255, 255, 255, 0.95), inset -1.5px -2px 1px rgba(255, 255, 255, 0.75),
               inset 0 -7px 12px -6px rgba(13, 13, 13, 0.16), inset 0 5px 10px -6px rgba(13, 13, 13, 0.08);
@@ -535,6 +546,14 @@ h1 {
 /* the lines that light up on hover: softer than the figure */
 .hero::after, .section::after { background: linear-gradient(90deg, #5b93e9 20%, #8877e4 80%, #f6b194); }
 .interest-list li::before, .dated-list li::before { background: linear-gradient(#5b93e9 20%, #8877e4 80%, #f6b194); }
+/* one dot for the whole menu: it slides under the section you are reading and takes on that section's colour */
+.nav-links a:not(.btn)::before { content: none; }
+.nav-dot {
+  position: absolute; left: -2px; top: 0; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; opacity: 0; scale: 0.4;
+  transition: translate 550ms cubic-bezier(0.4, 0, 0.2, 1), background-color 550ms ease, opacity 300ms var(--ease), scale 300ms var(--ease);
+}
+.nav-dot.is-on { opacity: 1; scale: 1; }
+@media (max-width: 640px) { .nav-dot { display: none; } }
 @media (min-width: 1040px) and (max-width: 1139px) {   /* a little tighter, so all five buttons fit on one line */
   :where(.hero-photo-left, .hero-photo-right) .hero { column-gap: 40px; }
   :where(.hero-photo-left, .hero-photo-right) .actions { gap: 8px; }
@@ -719,7 +738,21 @@ h1 {
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
       }
       links.forEach(function (a, i) { a.classList.toggle('is-active', i === current); });
+      if (current !== shown) { slide(current, shown === -1); shown = current; }
     }
+    var dot = document.createElement('span'), shown = -1;
+    dot.className = 'nav-dot';
+    links[0].parentNode.appendChild(dot);
+    function slide(i, still) {   // to menu item i; still = go there at once, with no sliding
+      dot.classList.toggle('is-on', i >= 0);   // above the first section it fades out where it is
+      if (i < 0) return;
+      var a = links[i];
+      if (still) dot.style.transitionProperty = 'opacity, scale';
+      dot.style.translate = (a.offsetLeft + a.offsetWidth / 2) + 'px ' + (a.offsetTop + a.offsetHeight + 4) + 'px';
+      dot.style.backgroundColor = getComputedStyle(a).getPropertyValue('--dot');
+      if (still) { void dot.offsetWidth; dot.style.transitionProperty = ''; }
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { slide(shown, true); }).observe(links[0].parentNode);   // the menu moved, or its font arrived
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
@@ -744,6 +777,30 @@ h1 {
       if (touched) touched.classList.remove('is-touched');
       touched = el;
       if (el) el.classList.add('is-touched');
+    }, { passive: true });
+  })();
+</script>
+<script>
+  // The line under a link always draws itself fully before it leaves, even when the mouse only brushes past.
+  (function () {
+    var LINKS = '.prose a, .paper a, .news-paper, .paper-toggle, .brand, .nav-links a:not(.btn), .footer a';
+    var DRAW = 370;   // ms: the 350 the line takes to draw (see the stylesheet), and a frame to start
+    var since = new WeakMap(), timers = new WeakMap();
+    function link(e) {   // the link the mouse has just entered or left; moving about inside one does not count
+      var a = e.pointerType === 'mouse' && e.target.closest && e.target.closest(LINKS);
+      return a && !(e.relatedTarget && a.contains(e.relatedTarget)) ? a : null;
+    }
+    document.addEventListener('pointerover', function (e) {
+      var a = link(e);
+      if (!a) return;
+      window.clearTimeout(timers.get(a));
+      if (!a.classList.contains('is-touched')) since.set(a, performance.now());
+      a.classList.add('is-touched');   // the class a tap gives, which shows the line
+    }, { passive: true });
+    document.addEventListener('pointerout', function (e) {
+      var a = link(e);
+      if (!a) return;
+      timers.set(a, window.setTimeout(function () { a.classList.remove('is-touched'); }, Math.max(0, DRAW - (performance.now() - (since.get(a) || 0)))));
     }, { passive: true });
   })();
 </script>
@@ -856,16 +913,14 @@ h1 {
     var BEZEL = 20;      // px: how far in from the edge the glass is curved
     var BEND = 30;       // px: how far the light is bent at the very edge
     var RAINBOW = 0.09;  // how far red and blue separate at the edge (0 = none)
-    var BLUR = 3.5;      // px: softening in the middle, so the menu stays readable over text
-    var RIM_BLUR = 0.8;  // px: softening at the curved edge, kept low so the bending is crisp
+    var sharp = window.matchMedia('(-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx)');   // on sharp screens the bending is worked out at half size and enlarged: a quarter of the work, and the blur hides the difference
     var ANCHOR = 0.2;    // the point that stays put when enlarged, as a share of the width (0 = left end), near where lines begin
-    var M = 12;          // px of page kept around the bar, so the blur has something to work with
 
     var nav = document.querySelector('.nav'), glass = document.querySelector('.nav-glass');
     var solid = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
     if (!glass || solid || !window.ResizeObserver) return;
 
-    var NS = 'http://www.w3.org/2000/svg', lens, page, map, box = null, twins = new WeakMap();
+    var NS = 'http://www.w3.org/2000/svg', lens, page, map, bends = [], box = null, twins = new WeakMap();
     function svg(name, attrs, parent) {
       var el = document.createElementNS(NS, name);
       for (var k in attrs) el.setAttribute(k, attrs[k]);
@@ -873,43 +928,39 @@ h1 {
       return el;
     }
 
-    // The filter: bend a crisp copy by what the map says, a little more for blue than for red, and lay it
-    // over a soft, unbent copy that shows in the flat middle.
+    // The filter bends the copy by what the map says, a little more for blue than for red. It is kept this short because
+    // Safari works it out on the processor for every frame of a scroll; the softening is done by the graphics chip, in the styles.
     function makeFilter() {
       var root = svg('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' });
-      var f = svg('filter', { id: 'liquid', x: 0, y: 0, width: 1, height: 1, 'color-interpolation-filters': 'sRGB' }, root);
-      svg('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: BLUR, result: 'soft' }, f);
-      svg('feGaussianBlur', { 'in': 'SourceGraphic', stdDeviation: RIM_BLUR, result: 'crisp' }, f);
-      map = svg('feImage', { preserveAspectRatio: 'none', result: 'map' }, f);   // no x, y, width or height: Safari counts them from another origin; without them the map fills the bar
+      // Sized in px (by measure): left to itself, Safari sizes the filter by the whole copy of the page, which stretches the map and then draws nothing.
+      var f = svg('filter', { id: 'liquid', filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, root);
+      map = svg('feImage', { preserveAspectRatio: 'none', result: 'map' }, f);   // no x, y, width or height: Safari counts them from another origin; without them the map fills the filter
       [['r', 1 - RAINBOW, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
        ['g', 1,           '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
        ['b', 1 + RAINBOW, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']].forEach(function (c) {
-        svg('feDisplacementMap', { 'in': 'crisp', in2: 'map', scale: 2 * BEND * c[1], xChannelSelector: 'R', yChannelSelector: 'G', result: 'moved-' + c[0] }, f);
+        bends.push({ el: svg('feDisplacementMap', { 'in': 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', result: 'moved-' + c[0] }, f), by: 2 * BEND * c[1] });
         svg('feColorMatrix', { 'in': 'moved-' + c[0], values: c[2], result: c[0] }, f);
       });
       svg('feBlend', { 'in': 'r', in2: 'g', mode: 'screen', result: 'rg' }, f);
-      svg('feBlend', { 'in': 'rg', in2: 'b', mode: 'screen', result: 'rgb' }, f);
-      svg('feColorMatrix', { 'in': 'map', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'rim-shape' }, f);   // blue = how much of the rim shows
-      svg('feComposite', { 'in': 'rgb', in2: 'rim-shape', operator: 'in', result: 'rim' }, f);
-      svg('feBlend', { 'in': 'rim', in2: 'soft', mode: 'normal', result: 'all' }, f);
-      svg('feColorMatrix', { 'in': 'all', type: 'saturate', values: 1.35 }, f);
+      svg('feBlend', { 'in': 'rg', in2: 'b', mode: 'screen' }, f);
       document.body.appendChild(root);
       return f;
     }
 
     // The map: red and green say how far each pixel looks sideways and up or down (128 = not at all).
     // Inside the curved rim the look-up point moves towards the middle of the bar, most at the edge.
-    function drawMap(w, h) {
-      var W = w + 2 * M, H = h + 2 * M, r = h / 2;
+    function drawMap(w, h, room) {   // room: px of border on the left and top
+      var r = h / 2;
+      var W = w + room, H = h + room;
       var c = document.createElement('canvas'); c.width = W; c.height = H;
       var ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, i = 0;
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++, i += 4) {
-        var px = x + 0.5 - M, py = y + 0.5 - M;
+        var px = x + 0.5 - room, py = y + 0.5 - room;
         var dx = px - Math.min(Math.max(px, r), w - r), dy = py - r;     // from the capsule's middle line
         var len = Math.sqrt(dx * dx + dy * dy) || 1;
         var t = Math.min(Math.max((r - len) / BEZEL, 0), 1);             // 0 at the edge, 1 where the glass is flat
         var bend = 1 - Math.sqrt(1 - (1 - t) * (1 - t));                 // a round edge, steepest at the rim
-        d[i] = 128 - 127 * bend * dx / len; d[i + 1] = 128 - 127 * bend * dy / len; d[i + 2] = 255 * (1 - t * t * (3 - 2 * t)); d[i + 3] = 255;
+        d[i] = 128 - 127 * bend * dx / len; d[i + 1] = 128 - 127 * bend * dy / len; d[i + 3] = 255;
       }
       ctx.putImageData(img, 0, 0);
       return c.toDataURL();
@@ -949,15 +1000,26 @@ h1 {
 
     function place() {   // keep the copy lined up with the page behind it, enlarged
       if (!box) return;
-      var cx = box.w * ANCHOR + M, cy = box.h / 2 + M;
-      page.style.transform = 'translate(' + (cx - ZOOM * (box.left - M + cx)) + 'px,' +
-        (cy - ZOOM * (window.scrollY + box.top - M + cy)) + 'px) scale(' + ZOOM + ')';
+      var cx = box.w * ANCHOR, cy = box.h / 2;
+      page.style.transform = 'scale(' + 1 / box.shrink + ') translate(' + (cx - ZOOM * (box.left + cx)) + 'px,' +
+        (cy - ZOOM * (window.scrollY + box.top + cy)) + 'px) scale(' + ZOOM + ')';
     }
     function measure() {
       var r = glass.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
       if (!w || !h) return;
-      if (!box || box.w !== w || box.h !== h) map.setAttribute('href', drawMap(w, h));
-      box = { w: w, h: h, left: r.left, top: 8 + glass.offsetTop };      // 8px: where the bar rests once it has dropped
+      var shrink = sharp.matches ? 2 : 1;
+      if (!box || box.w !== w || box.h !== h || box.shrink !== shrink) {
+        // Safari 27 adds up how far all the bends could reach and places the result as if there were that much room to the left
+        // of the bar and above it. With less, the picture lands to one side or vanishes, so the filter gets the room, plus a little.
+        var room = 6;
+        bends.forEach(function (b) { b.el.setAttribute('scale', b.by / shrink); room += b.by / 2; });
+        room = 2 * Math.ceil(room / 2);
+        filter.setAttribute('x', -room / shrink); filter.setAttribute('width', (w + room) / shrink);
+        filter.setAttribute('y', -room / shrink); filter.setAttribute('height', (h + room) / shrink);
+        lens.style.width = w / shrink + 'px'; lens.style.height = h / shrink + 'px'; lens.style.transform = 'scale(' + shrink + ')';
+        map.setAttribute('href', drawMap(w, h, room));
+      }
+      box = { w: w, h: h, left: r.left, top: 8 + glass.offsetTop, shrink: shrink };      // 8px: where the bar rests once it has dropped
       page.style.width = document.documentElement.clientWidth + 'px';
       place();
     }
@@ -969,6 +1031,7 @@ h1 {
       nav.classList.add('has-lens');
       new ResizeObserver(measure).observe(glass);
       window.addEventListener('resize', measure);
+      if (sharp.addEventListener) sharp.addEventListener('change', measure);   // the window moved to another screen
       window.addEventListener('scroll', place, { passive: true });
     }
     if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
