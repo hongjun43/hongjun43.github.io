@@ -118,47 +118,18 @@ h1, h2, h3, p { margin: 0; }
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
 }
 @media (max-width: 850px) { .nav-glass { left: -12px; right: -6px; } }
-/* Liquid Glass (script at the end of index.html): the bar shows its own enlarged, bent copy of the page in place of the plain blur. */
+/* Liquid Glass (liquid.js): the bar shows its own enlarged, bent copy of the page in place of the plain blur. */
 .nav.has-lens .nav-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border-color: transparent; box-shadow: none; }
 .lens, .nav.has-lens .nav-glass::before, .nav.has-lens .nav-glass::after { opacity: 0; transition: opacity 450ms var(--ease); }
 .nav.is-scrolled .lens, .nav.has-lens.is-scrolled .nav-glass::before, .nav.is-scrolled .nav-glass::after { opacity: 1; }
 .nav.has-lens .nav-glass { overflow: hidden; border: 0; isolation: isolate; }
 .nav.has-lens.is-scrolled .nav-glass { box-shadow: 0 1px 3px rgba(13, 13, 13, 0.08), 0 12px 32px rgba(13, 13, 13, 0.12); }
-.lens { position: absolute; inset: 0; overflow: hidden; background: var(--background); }
-.lens [class^="lens-"] { position: absolute; left: 0; top: 0; width: 100%; }
-.lens .lens-strip, .lens .lens-colours { overflow: hidden; }
-.lens .lens-fit { transform-origin: 0 0; }
-.lens .lens-page { width: var(--lens-page); padding-top: var(--nav-height); }
-/* The stretching happens inside each moving layer, so browsers draw every strip at the screen's own sharpness and no larger. */
-.lens .lens-page { transform: scaleY(var(--stretch)); transform-origin: 0 0; }
-/* The scroll moves the copies directly: 1px up for every 1px scrolled, times the stretch. The browser does this without running any script,
-   so the glass keeps up with the page even where scripts are held to 60 frames a second, as in Safari. */
-@keyframes lens-slide { to { transform: translateY(calc(-50000px * var(--stretch))); } }
-.lens .lens-slide { will-change: transform; }
-@supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
-  .lens .lens-slide { animation: lens-slide linear both !important; animation-timeline: scroll(root) !important; animation-range: 0px 50000px !important; }
-}
-/* The rainbow: each copy is cut down to one colour, and the three are added back together. The colours are the screen's own
-   red, green and blue, so nothing is left over to tint the page. */
-.lens { --red: #f00; --green: #0f0; --blue: #00f; }
-@media (color-gamut: p3) { .lens { --red: color(display-p3 1 0 0); --green: color(display-p3 0 1 0); --blue: color(display-p3 0 0 1); } }
-.lens .lens-colours { isolation: isolate; background: #000; }
-.lens .lens-colour { isolation: isolate; height: 100%; background: var(--background); mix-blend-mode: screen; }
-.lens .lens-colour .lens-strip { height: 100%; }
-.lens .lens-colour::after { content: ""; position: absolute; inset: 0; background: var(--red); mix-blend-mode: multiply; }
-.lens .lens-colour.green::after { background: var(--green); }
-.lens .lens-colour.blue::after { background: var(--blue); }
-/* nothing inside the copies moves by itself, so a change on the page shows in the glass at once */
+.lens { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; overflow: hidden; background: var(--background); filter: url(#liquid); will-change: transform; }   /* a layer of its own, so Safari counts the filter's px from here, and scrolling redraws only the glass */
+.lens-page { position: absolute; left: 0; top: 0; padding-top: var(--nav-height); transform-origin: 0 0; }
+/* Safari drops the bend and the blur as soon as anything inside the copy gets a graphics layer of its own, so nothing in
+   there may be lifted onto one, move or fade. The figure is drawn in one piece, so it can go on playing. */
 .lens .portrait { transform: none; isolation: auto; }
-.lens :not(.lens-slide):not(.fig-dots), .lens *::before, .lens *::after { transition: none !important; animation: none !important; }
-/* The paper's figure: one wipe from left to right per panel, in step with the dots on the page and joining in part-way
-   (--late), and left out altogether while it is away from the bar. */
-.lens .paper-figure.away { visibility: hidden; }
-.lens .paper-figure .fig-dots g { opacity: 1; transition: none; }
-.lens .paper-figure.waits:not(.away) .fig-dots { animation: lens-clear 500ms ease-in var(--late, 0ms) both; }
-.lens .paper-figure.plays:not(.away) .fig-dots { animation: lens-fill 3100ms steps(50) calc(80ms + var(--late, 0ms)) both; }   /* a column at a time: 50 repaints, where a smooth wipe takes 190 */
-@keyframes lens-clear { to { opacity: 0; } }
-@keyframes lens-fill { from { clip-path: inset(-3px 100% -3px -3px); } to { clip-path: inset(-3px); } }
+.lens :not(.paper-figure *), .lens :not(.paper-figure *)::before, .lens :not(.paper-figure *)::after { transition: none !important; animation: none !important; }
 /* over the bent copy: a blur that keeps the middle soft, so the menu stays readable, and lets the bending show at the edge */
 .nav.has-lens .nav-glass::before {
   content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit;
@@ -507,8 +478,8 @@ h1 {
 .fig-key { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .fig-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: #c9cdd4; }
 .fig-key .a::before { background: var(--dot); } .fig-key .b::before { background: #0d0d0d; }
-.paper-figure.waits .fig-dots g { opacity: 0; transition: opacity 500ms ease-in; }
-.paper-figure.plays .fig-dots g { opacity: 1; transition: opacity 320ms ease-out calc(var(--i) * 62ms); }
+.paper-figure.waits g { opacity: 0; transition: opacity 500ms ease-in; }
+.paper-figure.plays g { opacity: 1; transition: opacity 320ms ease-out calc(var(--i) * 62ms); }
 @media (max-width: 700px) { .paper-figure { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .paper-figure { margin-left: -92px; } }   /* takes the room under the date, like the abstract */
 
@@ -688,7 +659,7 @@ h1 {
   <section id="publications" class="section">
     <h2>Publications</h2>
     <ul class="dated-list">
-      <li><time datetime="2026-11">Nov 2026</time><div class="paper"><p class="paper-title"><a href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a></p><p><strong>Hong Jun Lee</strong>, Ziyan Wang, Jun Wang, Stefanos Leonardos, Yali Du</p><p>AAMAS 2027</p><p class="paper-links"><a href="https://arxiv.org/abs/2611.08335" aria-label="Discovering Update Rules for Opponent Shaping in General-Sum Games on arXiv">arXiv</a><a href="https://arxiv.org/pdf/2611.08335" aria-label="PDF of Discovering Update Rules for Opponent Shaping in General-Sum Games">PDF</a><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="abstract-2611-08335">Abstract</button><a class="paper-cite" href="https://arxiv.org/bibtex/2611.08335" title="Copy the BibTeX citation" aria-live="polite" data-bibtex="@misc{lee2026discoveringupdaterulesopponent,&#10;      title={Discovering Update Rules for Opponent Shaping in General-Sum Games},&#10;      author={Hong Jun Lee and Ziyan Wang and Jun Wang and Stefanos Leonardos and Yali Du},&#10;      year={2026},&#10;      eprint={2611.08335},&#10;      archivePrefix={arXiv},&#10;      primaryClass={cs.LG},&#10;      url={https://arxiv.org/abs/2611.08335},&#10;}">BibTeX</a></p><div class="paper-abstract" id="abstract-2611-08335"><div><p>In general-sum games, self-interested learners can reach outcomes that are poor for everyone, which has motivated methods that shape the opponent’s learning. Methods like Learning with Opponent-Learning Awareness (LOLA), which differentiates through the opponent’s learning process, and Model-Free Opponent Shaping (M-FOS), which uses model-free optimisation methods for long-horizon opponent shaping, have enabled mutual cooperation and exploitation of learners. However, these methods require access to the opponent’s parameters, policy, rewards or learning rule during deployment. In single-agent reinforcement learning, update rules discovered by meta-learning have achieved state-of-the-art results (e.g. DiscoRL). These rules are separate from the policy they train and read only the agent’s own experience. We hereby extend this framework to general-sum settings by introducing Discovered Update Rule for Opponent Shaping (DUOS). To the best of our knowledge, this is the first method to discover an update rule for an agent in general-sum games. DUOS meta-trains the rule to maximise the agent’s expected return over its lifetime, and updates an inner network using the agent’s own experience. We show that our discovered rule exhibits behaviour consistent with opponent shaping without reading opponent policies or parameters, and ranks 1st in normalised mean score and 1st in self-play among tournament entrants.</p></div></div><figure class="paper-figure"><div class="fig-panel"><p class="fig-title">Against a naive learner</p><svg viewBox="0 0 400 160" role="img" aria-label="Over 50 matches, rounds where the rule defects and the naive learner cooperates grow from about a quarter to 77 percent."><path class="empty" d="M4 156v-152.01M12 156v-152.01M20 156v-152.01M28 156v-152.01M36 156v-152.01M44 156v-152.01M52 156v-152.01M60 156v-152.01M68 156v-152.01M76 156v-152.01M84 156v-152.01M92 156v-152.01M100 156v-152.01M108 156v-152.01M116 156v-152.01M124 156v-152.01M132 156v-152.01M140 156v-152.01M148 156v-152.01M156 156v-152.01M164 156v-152.01M172 156v-152.01M180 156v-152.01M188 156v-152.01M196 156v-152.01M204 156v-152.01M212 156v-152.01M220 156v-152.01M228 156v-152.01M236 156v-152.01M244 156v-152.01M252 156v-152.01M260 156v-152.01M268 156v-152.01M276 156v-152.01M284 156v-152.01M292 156v-152.01M300 156v-152.01M308 156v-152.01M316 156v-152.01M324 156v-152.01M332 156v-152.01M340 156v-152.01M348 156v-152.01M356 156v-152.01M364 156v-152.01M372 156v-152.01M380 156v-152.01M388 156v-152.01M396 156v-152.01"/><g class="fig-dots"><g style="--i:0"><path class="a" d="M4 156v-32.01"/><path class="b" d="M4 116v-32.01"/><path class="c" d="M4 76v-72.01"/></g><g style="--i:1"><path class="a" d="M12 156v-16.01"/><path class="b" d="M12 132v-8.01"/><path class="c" d="M12 116v-112.01"/></g><g style="--i:2"><path class="a" d="M20 156v-16.01"/><path class="b" d="M20 132v-8.01"/><path class="c" d="M20 116v-112.01"/></g><g style="--i:3"><path class="a" d="M28 156v-24.01"/><path class="b" d="M28 124v-16.01"/><path class="c" d="M28 100v-96.01"/></g><g style="--i:4"><path class="a" d="M36 156v-40.01"/><path class="b" d="M36 108v-24.01"/><path class="c" d="M36 76v-72.01"/></g><g style="--i:5"><path class="a" d="M44 156v-48.01"/><path class="b" d="M44 100v-32.01"/><path class="c" d="M44 60v-56.01"/></g><g style="--i:6"><path class="a" d="M52 156v-48.01"/><path class="b" d="M52 100v-40.01"/><path class="c" d="M52 52v-48.01"/></g><g style="--i:7"><path class="a" d="M60 156v-56.01"/><path class="b" d="M60 92v-48.01"/><path class="c" d="M60 36v-32.01"/></g><g style="--i:8"><path class="a" d="M68 156v-64.01"/><path class="b" d="M68 84v-48.01"/><path class="c" d="M68 28v-24.01"/></g><g style="--i:9"><path class="a" d="M76 156v-80.01"/><path class="b" d="M76 68v-40.01"/><path class="c" d="M76 20v-16.01"/></g><g style="--i:10"><path class="a" d="M84 156v-80.01"/><path class="b" d="M84 68v-40.01"/><path class="c" d="M84 20v-16.01"/></g><g style="--i:11"><path class="a" d="M92 156v-88.01"/><path class="b" d="M92 60v-32.01"/><path class="c" d="M92 20v-16.01"/></g><g style="--i:12"><path class="a" d="M100 156v-96.01"/><path class="b" d="M100 52v-32.01"/><path class="c" d="M100 12v-8.01"/></g><g style="--i:13"><path class="a" d="M108 156v-96.01"/><path class="b" d="M108 52v-32.01"/><path class="c" d="M108 12v-8.01"/></g><g style="--i:14"><path class="a" d="M116 156v-104.01"/><path class="b" d="M116 44v-24.01"/><path class="c" d="M116 12v-8.01"/></g><g style="--i:15"><path class="a" d="M124 156v-104.01"/><path class="b" d="M124 44v-24.01"/><path class="c" d="M124 12v-8.01"/></g><g style="--i:16"><path class="a" d="M132 156v-104.01"/><path class="b" d="M132 44v-24.01"/><path class="c" d="M132 12v-8.01"/></g><g style="--i:17"><path class="a" d="M140 156v-112.01"/><path class="b" d="M140 36v-16.01"/><path class="c" d="M140 12v-8.01"/></g><g style="--i:18"><path class="a" d="M148 156v-112.01"/><path class="b" d="M148 36v-16.01"/><path class="c" d="M148 12v-8.01"/></g><g style="--i:19"><path class="a" d="M156 156v-112.01"/><path class="b" d="M156 36v-16.01"/><path class="c" d="M156 12v-8.01"/></g><g style="--i:20"><path class="a" d="M164 156v-112.01"/><path class="b" d="M164 36v-16.01"/><path class="c" d="M164 12v-8.01"/></g><g style="--i:21"><path class="a" d="M172 156v-112.01"/><path class="b" d="M172 36v-16.01"/><path class="c" d="M172 12v-8.01"/></g><g style="--i:22"><path class="a" d="M180 156v-112.01"/><path class="b" d="M180 36v-16.01"/><path class="c" d="M180 12v-8.01"/></g><g style="--i:23"><path class="a" d="M188 156v-112.01"/><path class="b" d="M188 36v-24.01"/><path class="c" d="M188 4v-0.01"/></g><g style="--i:24"><path class="a" d="M196 156v-120.01"/><path class="b" d="M196 28v-16.01"/><path class="c" d="M196 4v-0.01"/></g><g style="--i:25"><path class="a" d="M204 156v-112.01"/><path class="b" d="M204 36v-16.01"/><path class="c" d="M204 12v-8.01"/></g><g style="--i:26"><path class="a" d="M212 156v-120.01"/><path class="b" d="M212 28v-16.01"/><path class="c" d="M212 4v-0.01"/></g><g style="--i:27"><path class="a" d="M220 156v-112.01"/><path class="b" d="M220 36v-16.01"/><path class="c" d="M220 12v-8.01"/></g><g style="--i:28"><path class="a" d="M228 156v-112.01"/><path class="b" d="M228 36v-16.01"/><path class="c" d="M228 12v-8.01"/></g><g style="--i:29"><path class="a" d="M236 156v-120.01"/><path class="b" d="M236 28v-16.01"/><path class="c" d="M236 4v-0.01"/></g><g style="--i:30"><path class="a" d="M244 156v-120.01"/><path class="b" d="M244 28v-16.01"/><path class="c" d="M244 4v-0.01"/></g><g style="--i:31"><path class="a" d="M252 156v-120.01"/><path class="b" d="M252 28v-16.01"/><path class="c" d="M252 4v-0.01"/></g><g style="--i:32"><path class="a" d="M260 156v-120.01"/><path class="b" d="M260 28v-16.01"/><path class="c" d="M260 4v-0.01"/></g><g style="--i:33"><path class="a" d="M268 156v-120.01"/><path class="b" d="M268 28v-16.01"/><path class="c" d="M268 4v-0.01"/></g><g style="--i:34"><path class="a" d="M276 156v-120.01"/><path class="b" d="M276 28v-16.01"/><path class="c" d="M276 4v-0.01"/></g><g style="--i:35"><path class="a" d="M284 156v-120.01"/><path class="b" d="M284 28v-16.01"/><path class="c" d="M284 4v-0.01"/></g><g style="--i:36"><path class="a" d="M292 156v-120.01"/><path class="b" d="M292 28v-16.01"/><path class="c" d="M292 4v-0.01"/></g><g style="--i:37"><path class="a" d="M300 156v-112.01"/><path class="b" d="M300 36v-16.01"/><path class="c" d="M300 12v-8.01"/></g><g style="--i:38"><path class="a" d="M308 156v-112.01"/><path class="b" d="M308 36v-16.01"/><path class="c" d="M308 12v-8.01"/></g><g style="--i:39"><path class="a" d="M316 156v-120.01"/><path class="b" d="M316 28v-16.01"/><path class="c" d="M316 4v-0.01"/></g><g style="--i:40"><path class="a" d="M324 156v-112.01"/><path class="b" d="M324 36v-16.01"/><path class="c" d="M324 12v-8.01"/></g><g style="--i:41"><path class="a" d="M332 156v-120.01"/><path class="b" d="M332 28v-16.01"/><path class="c" d="M332 4v-0.01"/></g><g style="--i:42"><path class="a" d="M340 156v-112.01"/><path class="b" d="M340 36v-16.01"/><path class="c" d="M340 12v-8.01"/></g><g style="--i:43"><path class="a" d="M348 156v-112.01"/><path class="b" d="M348 36v-16.01"/><path class="c" d="M348 12v-8.01"/></g><g style="--i:44"><path class="a" d="M356 156v-112.01"/><path class="b" d="M356 36v-16.01"/><path class="c" d="M356 12v-8.01"/></g><g style="--i:45"><path class="a" d="M364 156v-120.01"/><path class="b" d="M364 28v-16.01"/><path class="c" d="M364 4v-0.01"/></g><g style="--i:46"><path class="a" d="M372 156v-112.01"/><path class="b" d="M372 36v-16.01"/><path class="c" d="M372 12v-8.01"/></g><g style="--i:47"><path class="a" d="M380 156v-112.01"/><path class="b" d="M380 36v-16.01"/><path class="c" d="M380 12v-8.01"/></g><g style="--i:48"><path class="a" d="M388 156v-120.01"/><path class="b" d="M388 28v-16.01"/><path class="c" d="M388 4v-0.01"/></g><g style="--i:49"><path class="a" d="M396 156v-112.01"/><path class="b" d="M396 36v-16.01"/><path class="c" d="M396 12v-8.01"/></g></g></svg><p class="fig-axis"><span>Match 1</span><span>Match 50</span></p></div><div class="fig-panel"><p class="fig-title">Against a copy of itself</p><svg viewBox="0 0 400 160" role="img" aria-label="Over 50 matches, rounds where both cooperate grow from about a quarter to almost all of them."><path class="empty" d="M4 156v-152.01M12 156v-152.01M20 156v-152.01M28 156v-152.01M36 156v-152.01M44 156v-152.01M52 156v-152.01M60 156v-152.01M68 156v-152.01M76 156v-152.01M84 156v-152.01M92 156v-152.01M100 156v-152.01M108 156v-152.01M116 156v-152.01M124 156v-152.01M132 156v-152.01M140 156v-152.01M148 156v-152.01M156 156v-152.01M164 156v-152.01M172 156v-152.01M180 156v-152.01M188 156v-152.01M196 156v-152.01M204 156v-152.01M212 156v-152.01M220 156v-152.01M228 156v-152.01M236 156v-152.01M244 156v-152.01M252 156v-152.01M260 156v-152.01M268 156v-152.01M276 156v-152.01M284 156v-152.01M292 156v-152.01M300 156v-152.01M308 156v-152.01M316 156v-152.01M324 156v-152.01M332 156v-152.01M340 156v-152.01M348 156v-152.01M356 156v-152.01M364 156v-152.01M372 156v-152.01M380 156v-152.01M388 156v-152.01M396 156v-152.01"/><g class="fig-dots"><g style="--i:0"><path class="b" d="M4 156v-32.01"/><path class="c" d="M4 116v-112.01"/></g><g style="--i:1"><path class="b" d="M12 156v-32.01"/><path class="c" d="M12 116v-112.01"/></g><g style="--i:2"><path class="b" d="M20 156v-48.01"/><path class="c" d="M20 100v-96.01"/></g><g style="--i:3"><path class="b" d="M28 156v-80.01"/><path class="c" d="M28 68v-64.01"/></g><g style="--i:4"><path class="b" d="M36 156v-112.01"/><path class="c" d="M36 36v-32.01"/></g><g style="--i:5"><path class="b" d="M44 156v-128.01"/><path class="c" d="M44 20v-16.01"/></g><g style="--i:6"><path class="b" d="M52 156v-136.01"/><path class="c" d="M52 12v-8.01"/></g><g style="--i:7"><path class="b" d="M60 156v-144.01"/><path class="c" d="M60 4v-0.01"/></g><g style="--i:8"><path class="b" d="M68 156v-144.01"/><path class="c" d="M68 4v-0.01"/></g><g style="--i:9"><path class="b" d="M76 156v-144.01"/><path class="c" d="M76 4v-0.01"/></g><g style="--i:10"><path class="b" d="M84 156v-152.01"/></g><g style="--i:11"><path class="b" d="M92 156v-152.01"/></g><g style="--i:12"><path class="b" d="M100 156v-152.01"/></g><g style="--i:13"><path class="b" d="M108 156v-152.01"/></g><g style="--i:14"><path class="b" d="M116 156v-152.01"/></g><g style="--i:15"><path class="b" d="M124 156v-152.01"/></g><g style="--i:16"><path class="b" d="M132 156v-152.01"/></g><g style="--i:17"><path class="b" d="M140 156v-152.01"/></g><g style="--i:18"><path class="b" d="M148 156v-152.01"/></g><g style="--i:19"><path class="b" d="M156 156v-152.01"/></g><g style="--i:20"><path class="b" d="M164 156v-152.01"/></g><g style="--i:21"><path class="b" d="M172 156v-152.01"/></g><g style="--i:22"><path class="b" d="M180 156v-152.01"/></g><g style="--i:23"><path class="b" d="M188 156v-152.01"/></g><g style="--i:24"><path class="b" d="M196 156v-152.01"/></g><g style="--i:25"><path class="b" d="M204 156v-152.01"/></g><g style="--i:26"><path class="b" d="M212 156v-152.01"/></g><g style="--i:27"><path class="b" d="M220 156v-152.01"/></g><g style="--i:28"><path class="b" d="M228 156v-152.01"/></g><g style="--i:29"><path class="b" d="M236 156v-152.01"/></g><g style="--i:30"><path class="b" d="M244 156v-152.01"/></g><g style="--i:31"><path class="b" d="M252 156v-152.01"/></g><g style="--i:32"><path class="b" d="M260 156v-152.01"/></g><g style="--i:33"><path class="b" d="M268 156v-152.01"/></g><g style="--i:34"><path class="b" d="M276 156v-152.01"/></g><g style="--i:35"><path class="b" d="M284 156v-152.01"/></g><g style="--i:36"><path class="b" d="M292 156v-152.01"/></g><g style="--i:37"><path class="b" d="M300 156v-152.01"/></g><g style="--i:38"><path class="b" d="M308 156v-152.01"/></g><g style="--i:39"><path class="b" d="M316 156v-152.01"/></g><g style="--i:40"><path class="b" d="M324 156v-152.01"/></g><g style="--i:41"><path class="b" d="M332 156v-152.01"/></g><g style="--i:42"><path class="b" d="M340 156v-152.01"/></g><g style="--i:43"><path class="b" d="M348 156v-152.01"/></g><g style="--i:44"><path class="b" d="M356 156v-152.01"/></g><g style="--i:45"><path class="b" d="M364 156v-152.01"/></g><g style="--i:46"><path class="b" d="M372 156v-152.01"/></g><g style="--i:47"><path class="b" d="M380 156v-152.01"/></g><g style="--i:48"><path class="b" d="M388 156v-152.01"/></g><g style="--i:49"><path class="b" d="M396 156v-152.01"/></g></g></svg><p class="fig-axis"><span>Match 1</span><span>Match 50</span></p></div><figcaption><p class="fig-key"><span class="a">Rule defects, opponent cooperates</span><span class="b">Both cooperate</span><span class="c">Anything else</span></p></figcaption></figure></div></li>
+      <li><time datetime="2026-11">Nov 2026</time><div class="paper"><p class="paper-title"><a href="https://arxiv.org/abs/2611.08335">Discovering Update Rules for Opponent Shaping in General-Sum Games</a></p><p><strong>Hong Jun Lee</strong>, Ziyan Wang, Jun Wang, Stefanos Leonardos, Yali Du</p><p>AAMAS 2027</p><p class="paper-links"><a href="https://arxiv.org/abs/2611.08335" aria-label="Discovering Update Rules for Opponent Shaping in General-Sum Games on arXiv">arXiv</a><a href="https://arxiv.org/pdf/2611.08335" aria-label="PDF of Discovering Update Rules for Opponent Shaping in General-Sum Games">PDF</a><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="abstract-2611-08335">Abstract</button><a class="paper-cite" href="https://arxiv.org/bibtex/2611.08335" title="Copy the BibTeX citation" aria-live="polite" data-bibtex="@misc{lee2026discoveringupdaterulesopponent,&#10;      title={Discovering Update Rules for Opponent Shaping in General-Sum Games},&#10;      author={Hong Jun Lee and Ziyan Wang and Jun Wang and Stefanos Leonardos and Yali Du},&#10;      year={2026},&#10;      eprint={2611.08335},&#10;      archivePrefix={arXiv},&#10;      primaryClass={cs.LG},&#10;      url={https://arxiv.org/abs/2611.08335},&#10;}">BibTeX</a></p><div class="paper-abstract" id="abstract-2611-08335"><div><p>In general-sum games, self-interested learners can reach outcomes that are poor for everyone, which has motivated methods that shape the opponent’s learning. Methods like Learning with Opponent-Learning Awareness (LOLA), which differentiates through the opponent’s learning process, and Model-Free Opponent Shaping (M-FOS), which uses model-free optimisation methods for long-horizon opponent shaping, have enabled mutual cooperation and exploitation of learners. However, these methods require access to the opponent’s parameters, policy, rewards or learning rule during deployment. In single-agent reinforcement learning, update rules discovered by meta-learning have achieved state-of-the-art results (e.g. DiscoRL). These rules are separate from the policy they train and read only the agent’s own experience. We hereby extend this framework to general-sum settings by introducing Discovered Update Rule for Opponent Shaping (DUOS). To the best of our knowledge, this is the first method to discover an update rule for an agent in general-sum games. DUOS meta-trains the rule to maximise the agent’s expected return over its lifetime, and updates an inner network using the agent’s own experience. We show that our discovered rule exhibits behaviour consistent with opponent shaping without reading opponent policies or parameters, and ranks 1st in normalised mean score and 1st in self-play among tournament entrants.</p></div></div><figure class="paper-figure"><div class="fig-panel"><p class="fig-title">Against a naive learner</p><svg viewBox="0 0 400 160" role="img" aria-label="Over 50 matches, rounds where the rule defects and the naive learner cooperates grow from about a quarter to 77 percent."><path class="empty" d="M4 156v-152.01M12 156v-152.01M20 156v-152.01M28 156v-152.01M36 156v-152.01M44 156v-152.01M52 156v-152.01M60 156v-152.01M68 156v-152.01M76 156v-152.01M84 156v-152.01M92 156v-152.01M100 156v-152.01M108 156v-152.01M116 156v-152.01M124 156v-152.01M132 156v-152.01M140 156v-152.01M148 156v-152.01M156 156v-152.01M164 156v-152.01M172 156v-152.01M180 156v-152.01M188 156v-152.01M196 156v-152.01M204 156v-152.01M212 156v-152.01M220 156v-152.01M228 156v-152.01M236 156v-152.01M244 156v-152.01M252 156v-152.01M260 156v-152.01M268 156v-152.01M276 156v-152.01M284 156v-152.01M292 156v-152.01M300 156v-152.01M308 156v-152.01M316 156v-152.01M324 156v-152.01M332 156v-152.01M340 156v-152.01M348 156v-152.01M356 156v-152.01M364 156v-152.01M372 156v-152.01M380 156v-152.01M388 156v-152.01M396 156v-152.01"/><g style="--i:0"><path class="a" d="M4 156v-32.01"/><path class="b" d="M4 116v-32.01"/><path class="c" d="M4 76v-72.01"/></g><g style="--i:1"><path class="a" d="M12 156v-16.01"/><path class="b" d="M12 132v-8.01"/><path class="c" d="M12 116v-112.01"/></g><g style="--i:2"><path class="a" d="M20 156v-16.01"/><path class="b" d="M20 132v-8.01"/><path class="c" d="M20 116v-112.01"/></g><g style="--i:3"><path class="a" d="M28 156v-24.01"/><path class="b" d="M28 124v-16.01"/><path class="c" d="M28 100v-96.01"/></g><g style="--i:4"><path class="a" d="M36 156v-40.01"/><path class="b" d="M36 108v-24.01"/><path class="c" d="M36 76v-72.01"/></g><g style="--i:5"><path class="a" d="M44 156v-48.01"/><path class="b" d="M44 100v-32.01"/><path class="c" d="M44 60v-56.01"/></g><g style="--i:6"><path class="a" d="M52 156v-48.01"/><path class="b" d="M52 100v-40.01"/><path class="c" d="M52 52v-48.01"/></g><g style="--i:7"><path class="a" d="M60 156v-56.01"/><path class="b" d="M60 92v-48.01"/><path class="c" d="M60 36v-32.01"/></g><g style="--i:8"><path class="a" d="M68 156v-64.01"/><path class="b" d="M68 84v-48.01"/><path class="c" d="M68 28v-24.01"/></g><g style="--i:9"><path class="a" d="M76 156v-80.01"/><path class="b" d="M76 68v-40.01"/><path class="c" d="M76 20v-16.01"/></g><g style="--i:10"><path class="a" d="M84 156v-80.01"/><path class="b" d="M84 68v-40.01"/><path class="c" d="M84 20v-16.01"/></g><g style="--i:11"><path class="a" d="M92 156v-88.01"/><path class="b" d="M92 60v-32.01"/><path class="c" d="M92 20v-16.01"/></g><g style="--i:12"><path class="a" d="M100 156v-96.01"/><path class="b" d="M100 52v-32.01"/><path class="c" d="M100 12v-8.01"/></g><g style="--i:13"><path class="a" d="M108 156v-96.01"/><path class="b" d="M108 52v-32.01"/><path class="c" d="M108 12v-8.01"/></g><g style="--i:14"><path class="a" d="M116 156v-104.01"/><path class="b" d="M116 44v-24.01"/><path class="c" d="M116 12v-8.01"/></g><g style="--i:15"><path class="a" d="M124 156v-104.01"/><path class="b" d="M124 44v-24.01"/><path class="c" d="M124 12v-8.01"/></g><g style="--i:16"><path class="a" d="M132 156v-104.01"/><path class="b" d="M132 44v-24.01"/><path class="c" d="M132 12v-8.01"/></g><g style="--i:17"><path class="a" d="M140 156v-112.01"/><path class="b" d="M140 36v-16.01"/><path class="c" d="M140 12v-8.01"/></g><g style="--i:18"><path class="a" d="M148 156v-112.01"/><path class="b" d="M148 36v-16.01"/><path class="c" d="M148 12v-8.01"/></g><g style="--i:19"><path class="a" d="M156 156v-112.01"/><path class="b" d="M156 36v-16.01"/><path class="c" d="M156 12v-8.01"/></g><g style="--i:20"><path class="a" d="M164 156v-112.01"/><path class="b" d="M164 36v-16.01"/><path class="c" d="M164 12v-8.01"/></g><g style="--i:21"><path class="a" d="M172 156v-112.01"/><path class="b" d="M172 36v-16.01"/><path class="c" d="M172 12v-8.01"/></g><g style="--i:22"><path class="a" d="M180 156v-112.01"/><path class="b" d="M180 36v-16.01"/><path class="c" d="M180 12v-8.01"/></g><g style="--i:23"><path class="a" d="M188 156v-112.01"/><path class="b" d="M188 36v-24.01"/><path class="c" d="M188 4v-0.01"/></g><g style="--i:24"><path class="a" d="M196 156v-120.01"/><path class="b" d="M196 28v-16.01"/><path class="c" d="M196 4v-0.01"/></g><g style="--i:25"><path class="a" d="M204 156v-112.01"/><path class="b" d="M204 36v-16.01"/><path class="c" d="M204 12v-8.01"/></g><g style="--i:26"><path class="a" d="M212 156v-120.01"/><path class="b" d="M212 28v-16.01"/><path class="c" d="M212 4v-0.01"/></g><g style="--i:27"><path class="a" d="M220 156v-112.01"/><path class="b" d="M220 36v-16.01"/><path class="c" d="M220 12v-8.01"/></g><g style="--i:28"><path class="a" d="M228 156v-112.01"/><path class="b" d="M228 36v-16.01"/><path class="c" d="M228 12v-8.01"/></g><g style="--i:29"><path class="a" d="M236 156v-120.01"/><path class="b" d="M236 28v-16.01"/><path class="c" d="M236 4v-0.01"/></g><g style="--i:30"><path class="a" d="M244 156v-120.01"/><path class="b" d="M244 28v-16.01"/><path class="c" d="M244 4v-0.01"/></g><g style="--i:31"><path class="a" d="M252 156v-120.01"/><path class="b" d="M252 28v-16.01"/><path class="c" d="M252 4v-0.01"/></g><g style="--i:32"><path class="a" d="M260 156v-120.01"/><path class="b" d="M260 28v-16.01"/><path class="c" d="M260 4v-0.01"/></g><g style="--i:33"><path class="a" d="M268 156v-120.01"/><path class="b" d="M268 28v-16.01"/><path class="c" d="M268 4v-0.01"/></g><g style="--i:34"><path class="a" d="M276 156v-120.01"/><path class="b" d="M276 28v-16.01"/><path class="c" d="M276 4v-0.01"/></g><g style="--i:35"><path class="a" d="M284 156v-120.01"/><path class="b" d="M284 28v-16.01"/><path class="c" d="M284 4v-0.01"/></g><g style="--i:36"><path class="a" d="M292 156v-120.01"/><path class="b" d="M292 28v-16.01"/><path class="c" d="M292 4v-0.01"/></g><g style="--i:37"><path class="a" d="M300 156v-112.01"/><path class="b" d="M300 36v-16.01"/><path class="c" d="M300 12v-8.01"/></g><g style="--i:38"><path class="a" d="M308 156v-112.01"/><path class="b" d="M308 36v-16.01"/><path class="c" d="M308 12v-8.01"/></g><g style="--i:39"><path class="a" d="M316 156v-120.01"/><path class="b" d="M316 28v-16.01"/><path class="c" d="M316 4v-0.01"/></g><g style="--i:40"><path class="a" d="M324 156v-112.01"/><path class="b" d="M324 36v-16.01"/><path class="c" d="M324 12v-8.01"/></g><g style="--i:41"><path class="a" d="M332 156v-120.01"/><path class="b" d="M332 28v-16.01"/><path class="c" d="M332 4v-0.01"/></g><g style="--i:42"><path class="a" d="M340 156v-112.01"/><path class="b" d="M340 36v-16.01"/><path class="c" d="M340 12v-8.01"/></g><g style="--i:43"><path class="a" d="M348 156v-112.01"/><path class="b" d="M348 36v-16.01"/><path class="c" d="M348 12v-8.01"/></g><g style="--i:44"><path class="a" d="M356 156v-112.01"/><path class="b" d="M356 36v-16.01"/><path class="c" d="M356 12v-8.01"/></g><g style="--i:45"><path class="a" d="M364 156v-120.01"/><path class="b" d="M364 28v-16.01"/><path class="c" d="M364 4v-0.01"/></g><g style="--i:46"><path class="a" d="M372 156v-112.01"/><path class="b" d="M372 36v-16.01"/><path class="c" d="M372 12v-8.01"/></g><g style="--i:47"><path class="a" d="M380 156v-112.01"/><path class="b" d="M380 36v-16.01"/><path class="c" d="M380 12v-8.01"/></g><g style="--i:48"><path class="a" d="M388 156v-120.01"/><path class="b" d="M388 28v-16.01"/><path class="c" d="M388 4v-0.01"/></g><g style="--i:49"><path class="a" d="M396 156v-112.01"/><path class="b" d="M396 36v-16.01"/><path class="c" d="M396 12v-8.01"/></g></svg><p class="fig-axis"><span>Match 1</span><span>Match 50</span></p></div><div class="fig-panel"><p class="fig-title">Against a copy of itself</p><svg viewBox="0 0 400 160" role="img" aria-label="Over 50 matches, rounds where both cooperate grow from about a quarter to almost all of them."><path class="empty" d="M4 156v-152.01M12 156v-152.01M20 156v-152.01M28 156v-152.01M36 156v-152.01M44 156v-152.01M52 156v-152.01M60 156v-152.01M68 156v-152.01M76 156v-152.01M84 156v-152.01M92 156v-152.01M100 156v-152.01M108 156v-152.01M116 156v-152.01M124 156v-152.01M132 156v-152.01M140 156v-152.01M148 156v-152.01M156 156v-152.01M164 156v-152.01M172 156v-152.01M180 156v-152.01M188 156v-152.01M196 156v-152.01M204 156v-152.01M212 156v-152.01M220 156v-152.01M228 156v-152.01M236 156v-152.01M244 156v-152.01M252 156v-152.01M260 156v-152.01M268 156v-152.01M276 156v-152.01M284 156v-152.01M292 156v-152.01M300 156v-152.01M308 156v-152.01M316 156v-152.01M324 156v-152.01M332 156v-152.01M340 156v-152.01M348 156v-152.01M356 156v-152.01M364 156v-152.01M372 156v-152.01M380 156v-152.01M388 156v-152.01M396 156v-152.01"/><g style="--i:0"><path class="b" d="M4 156v-32.01"/><path class="c" d="M4 116v-112.01"/></g><g style="--i:1"><path class="b" d="M12 156v-32.01"/><path class="c" d="M12 116v-112.01"/></g><g style="--i:2"><path class="b" d="M20 156v-48.01"/><path class="c" d="M20 100v-96.01"/></g><g style="--i:3"><path class="b" d="M28 156v-80.01"/><path class="c" d="M28 68v-64.01"/></g><g style="--i:4"><path class="b" d="M36 156v-112.01"/><path class="c" d="M36 36v-32.01"/></g><g style="--i:5"><path class="b" d="M44 156v-128.01"/><path class="c" d="M44 20v-16.01"/></g><g style="--i:6"><path class="b" d="M52 156v-136.01"/><path class="c" d="M52 12v-8.01"/></g><g style="--i:7"><path class="b" d="M60 156v-144.01"/><path class="c" d="M60 4v-0.01"/></g><g style="--i:8"><path class="b" d="M68 156v-144.01"/><path class="c" d="M68 4v-0.01"/></g><g style="--i:9"><path class="b" d="M76 156v-144.01"/><path class="c" d="M76 4v-0.01"/></g><g style="--i:10"><path class="b" d="M84 156v-152.01"/></g><g style="--i:11"><path class="b" d="M92 156v-152.01"/></g><g style="--i:12"><path class="b" d="M100 156v-152.01"/></g><g style="--i:13"><path class="b" d="M108 156v-152.01"/></g><g style="--i:14"><path class="b" d="M116 156v-152.01"/></g><g style="--i:15"><path class="b" d="M124 156v-152.01"/></g><g style="--i:16"><path class="b" d="M132 156v-152.01"/></g><g style="--i:17"><path class="b" d="M140 156v-152.01"/></g><g style="--i:18"><path class="b" d="M148 156v-152.01"/></g><g style="--i:19"><path class="b" d="M156 156v-152.01"/></g><g style="--i:20"><path class="b" d="M164 156v-152.01"/></g><g style="--i:21"><path class="b" d="M172 156v-152.01"/></g><g style="--i:22"><path class="b" d="M180 156v-152.01"/></g><g style="--i:23"><path class="b" d="M188 156v-152.01"/></g><g style="--i:24"><path class="b" d="M196 156v-152.01"/></g><g style="--i:25"><path class="b" d="M204 156v-152.01"/></g><g style="--i:26"><path class="b" d="M212 156v-152.01"/></g><g style="--i:27"><path class="b" d="M220 156v-152.01"/></g><g style="--i:28"><path class="b" d="M228 156v-152.01"/></g><g style="--i:29"><path class="b" d="M236 156v-152.01"/></g><g style="--i:30"><path class="b" d="M244 156v-152.01"/></g><g style="--i:31"><path class="b" d="M252 156v-152.01"/></g><g style="--i:32"><path class="b" d="M260 156v-152.01"/></g><g style="--i:33"><path class="b" d="M268 156v-152.01"/></g><g style="--i:34"><path class="b" d="M276 156v-152.01"/></g><g style="--i:35"><path class="b" d="M284 156v-152.01"/></g><g style="--i:36"><path class="b" d="M292 156v-152.01"/></g><g style="--i:37"><path class="b" d="M300 156v-152.01"/></g><g style="--i:38"><path class="b" d="M308 156v-152.01"/></g><g style="--i:39"><path class="b" d="M316 156v-152.01"/></g><g style="--i:40"><path class="b" d="M324 156v-152.01"/></g><g style="--i:41"><path class="b" d="M332 156v-152.01"/></g><g style="--i:42"><path class="b" d="M340 156v-152.01"/></g><g style="--i:43"><path class="b" d="M348 156v-152.01"/></g><g style="--i:44"><path class="b" d="M356 156v-152.01"/></g><g style="--i:45"><path class="b" d="M364 156v-152.01"/></g><g style="--i:46"><path class="b" d="M372 156v-152.01"/></g><g style="--i:47"><path class="b" d="M380 156v-152.01"/></g><g style="--i:48"><path class="b" d="M388 156v-152.01"/></g><g style="--i:49"><path class="b" d="M396 156v-152.01"/></g></svg><p class="fig-axis"><span>Match 1</span><span>Match 50</span></p></div><figcaption><p class="fig-key"><span class="a">Rule defects, opponent cooperates</span><span class="b">Both cooperate</span><span class="c">Anything else</span></p></figcaption></figure></div></li>
     </ul>
     <!--
     Publication list scaffolding, hidden until there is a paper. To restore it, delete the comment
@@ -934,121 +905,206 @@ h1 {
   })();
 </script>
 <script>
-  // Liquid Glass for the top bar. CSS can only blur what is behind an element, so the bar holds live copies of the page,
-  // enlarged. Thick glass bends light near its rounded edge; here that bend is made of thin strips, each showing the page
-  // stretched or flipped by the right amount. The scroll itself moves the copies (see .lens-slide in the styles), with no
-  // work per frame, so the glass is as smooth as the page in every browser, Safari included. Without this script the bar
-  // is plain blurred glass.
+  // Liquid Glass for the top bar. CSS alone can only blur what is behind an element (Safari has no way to
+  // bend it), so the bar holds a live copy of the page, enlarged, and an SVG filter bends that copy
+  // near the rounded edge the way thick glass does. Without this script the bar is plain blurred glass. Phones and tablets get it too.
   (function () {
     var ZOOM = 1.1;      // how much the glass enlarges the page behind it
     var BEZEL = 20;      // px: how far in from the edge the glass is curved
     var BEND = 30;       // px: how far the light is bent at the very edge
-    var RAINBOW = 0.105; // how far red and blue separate at the edge (0 = none)
+    var RAINBOW = 0.09;  // how far red and blue separate at the edge (0 = none)
+    var sharp = window.matchMedia('(-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx)');   // on sharp screens the bending is worked out at half size and enlarged: a quarter of the work, and the blur hides the difference
     var ANCHOR = 0.2;    // the point that stays put when enlarged, as a share of the width (0 = left end), near where lines begin
-    var CUTS = [0, 2, 5, 9, 15];   // px from the edge: where the strips meet; the bend turns round at about 9, and past 15 the glass is as good as flat
-    var SPLIT = 9;                 // px from the edge: strips up to here are drawn once per colour, for the rainbow. Every copy costs graphics memory: 21 in all
 
     var nav = document.querySelector('.nav'), glass = document.querySelector('.nav-glass');
-    if (!glass || !window.ResizeObserver || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
-    var follows = window.CSS && CSS.supports('(animation-timeline: scroll()) and (animation-range: 0px 1px)');   // the browser can tie the copies to the scroll by itself
+    var solid = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    if (!glass || solid || !window.ResizeObserver) return;
 
-    var lens, strips = [], twins = new WeakMap(), sources = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
-    function add(name, parent) { var el = document.createElement('span'); el.className = name; parent.appendChild(el); return el; }
-
-    // Where the glass looks for row y of a bar h px high: further towards the middle the nearer the row is to the edge.
-    function look(y, h, bend) {
-      var top = y < h / 2, t = Math.min((top ? y : h - y) / BEZEL, 1);   // 0 at the edge, 1 where the glass is flat
-      return y + (top ? 1 : -1) * bend * (1 - Math.sqrt(1 - (1 - t) * (1 - t)));   // a round edge, steepest at the rim
+    var NS = 'http://www.w3.org/2000/svg', lens, page, map, bends = [], box = null, twins = new WeakMap();
+    function svg(name, attrs, parent) {
+      var el = document.createElementNS(NS, name);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(el);
+      return el;
     }
 
-    function pair(a, b) {   // remember which copies belong to each part of the page
-      twins.set(a, (twins.get(a) || []).concat(b));
+    // The filter bends the copy by what the map says, a little more for blue than for red. It is kept this short because
+    // Safari works it out on the processor for every frame of a scroll; the softening is done by the graphics chip, in the styles.
+    function makeFilter() {
+      var root = svg('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' });
+      // Sized in px (by measure): left to itself, Safari sizes the filter by the whole copy of the page, which stretches the map and then draws nothing.
+      var f = svg('filter', { id: 'liquid', filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, root);
+      map = svg('feImage', { preserveAspectRatio: 'none', result: 'map' }, f);   // no x, y, width or height: Safari counts them from another origin; without them the map fills the filter
+      [['r', 1 - RAINBOW, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+       ['g', 1,           '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'],
+       ['b', 1 + RAINBOW, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']].forEach(function (c) {
+        bends.push({ el: svg('feDisplacementMap', { 'in': 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', result: 'moved-' + c[0] }, f), by: 2 * BEND * c[1] });
+        svg('feColorMatrix', { 'in': 'moved-' + c[0], values: c[2], result: c[0] }, f);
+      });
+      svg('feBlend', { 'in': 'r', in2: 'g', mode: 'screen', result: 'rg' }, f);
+      svg('feBlend', { 'in': 'rg', in2: 'b', mode: 'screen' }, f);
+      document.body.appendChild(root);
+      return f;
+    }
+
+    // The map: red and green say how far each pixel looks sideways and up or down (128 = not at all).
+    // Inside the curved rim the look-up point moves towards the middle of the bar, most at the edge.
+    function drawMap(w, h, room) {   // room: px of border on the left and top
+      var r = h / 2;
+      var W = w + room, H = h + room;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data, i = 0;
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++, i += 4) {
+        var px = x + 0.5 - room, py = y + 0.5 - room;
+        var dx = px - Math.min(Math.max(px, r), w - r), dy = py - r;     // from the capsule's middle line
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var t = Math.min(Math.max((r - len) / BEZEL, 0), 1);             // 0 at the edge, 1 where the glass is flat
+        var bend = 1 - Math.sqrt(1 - (1 - t) * (1 - t));                 // a round edge, steepest at the rim
+        d[i] = 128 - 127 * bend * dx / len; d[i + 1] = 128 - 127 * bend * dy / len; d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL();
+    }
+
+    // The copy of the page. It is inert and hidden from screen readers, and follows every change to the original.
+    function pair(a, b) {
+      twins.set(a, b);
       if (b.nodeType === 1) ['id', 'aria-controls', 'fetchpriority'].forEach(function (n) { b.removeAttribute(n); });
       for (var i = 0; i < a.childNodes.length; i++) pair(a.childNodes[i], b.childNodes[i]);
     }
-    function strip(parent, from, to, bend, below, box) {   // from..to: px from the top edge, or from the bottom one if below; box: what to cut to that size, if not the strip
-      var el = add('lens-strip', parent), fit = add('lens-fit', el), slide = add('lens-slide', fit), page = add('lens-page', slide);
-      sources.forEach(function (s) { var twin = s.cloneNode(true); pair(s, twin); page.appendChild(twin); });
-      strips.push({ box: box || el, fit: fit, slide: slide, from: from, to: to, bend: bend, below: below });
-    }
-
-    function build(done) {
-      var jobs = [];
-      function rainbow(from, to, below) {   // the same strip for red, green and blue, each bent a little more, added back together
-        var all = add('lens-colours', lens);
-        ['red', 'green', 'blue'].forEach(function (c, i) {
-          jobs.push(function () { strip(add('lens-colour ' + c, all), from, to, BEND * (1 + (i - 1) * RAINBOW), below, all); });
-        });
-      }
+    function copyPage() {
+      page = document.createElement('div'); page.className = 'lens-page';
+      var parts = [document.querySelector('main'), document.querySelector('footer')].filter(Boolean);
+      parts.forEach(function (el) {
+        var twin = el.cloneNode(true);
+        pair(el, twin); page.appendChild(twin);
+        new MutationObserver(function (changes) {
+          changes.forEach(function (m) {
+            var t = twins.get(m.target);
+            if (!t) return;
+            if (m.type === 'attributes') {
+              if (m.attributeName === 'id' || m.attributeName === 'aria-controls') return;
+              var v = m.target.getAttribute(m.attributeName);
+              if (v === null) t.removeAttribute(m.attributeName); else t.setAttribute(m.attributeName, v);
+            } else if (m.type === 'characterData') t.data = m.target.data;
+            else {
+              t.textContent = '';
+              m.target.childNodes.forEach(function (n) { var c = n.cloneNode(true); pair(n, c); t.appendChild(c); });
+            }
+          });
+        }).observe(el, { attributes: true, characterData: true, childList: true, subtree: true });
+      });
       lens = document.createElement('span'); lens.className = 'lens'; lens.inert = true;
-      jobs.push(function () { strip(lens, CUTS[CUTS.length - 1], null, 0); });   // the flat middle, as far as the same distance from the bottom
-      for (var i = 0; i + 1 < CUTS.length; i++) {
-        [false, true].forEach(function (below) {
-          var from = CUTS[i], to = CUTS[i + 1];
-          if (from < SPLIT) rainbow(from, to, below); else jobs.push(function () { strip(lens, from, to, BEND, below); });
-        });
+      lens.appendChild(page); glass.appendChild(lens);
+    }
+
+    function place() {   // keep the copy lined up with the page behind it, enlarged
+      if (!box) return;
+      var cx = box.w * ANCHOR, cy = box.h / 2;
+      page.style.transform = 'scale(' + 1 / box.shrink + ') translate(' + (cx - ZOOM * (box.left + cx)) + 'px,' +
+        (cy - ZOOM * (window.scrollY + box.top + cy)) + 'px) scale(' + ZOOM + ')';
+    }
+    function measure() {
+      var r = glass.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+      if (!w || !h) return;
+      var shrink = sharp.matches ? 2 : 1;
+      if (!box || box.w !== w || box.h !== h || box.shrink !== shrink) {
+        // Safari 27 adds up how far all the bends could reach and places the result as if there were that much room to the left
+        // of the bar and above it. With less, the picture lands to one side or vanishes, so the filter gets the room, plus a little.
+        var room = 6;
+        bends.forEach(function (b) { b.el.setAttribute('scale', b.by / shrink); room += b.by / 2; });
+        room = 2 * Math.ceil(room / 2);
+        filter.setAttribute('x', -room / shrink); filter.setAttribute('width', (w + room) / shrink);
+        filter.setAttribute('y', -room / shrink); filter.setAttribute('height', (h + room) / shrink);
+        lens.style.width = w / shrink + 'px'; lens.style.height = h / shrink + 'px'; lens.style.transform = 'scale(' + shrink + ')';
+        map.setAttribute('href', drawMap(w, h, room));
       }
-      glass.appendChild(lens);
-      sources.forEach(function (s) {
-        new MutationObserver(function (changes) { changes.forEach(mirror); }).observe(s, { attributes: true, characterData: true, childList: true, subtree: true });
-      });
-      (function next() { jobs.shift()(); measure(); if (jobs.length) requestAnimationFrame(next); else done(); })();   // one copy per frame, so a slow phone never stops to make them all
-    }
-    // The paper's figure fills in and clears for as long as it is on screen. The copies show it only while it is in the top third
-    // of the window, near the bar, starting from the point the page has reached, so it costs nothing the rest of the time.
-    var figure = document.querySelector('.paper-figure'), near = false, changed = 0;
-    function catchUp() {
-      twins.get(figure).forEach(function (t) {
-        if (!near) { t.classList.add('away'); return; }
-        t.style.setProperty('--late', changed - performance.now() + 'ms');
-        t.className = figure.className;
-      });
-    }
-    function mirror(m) {   // repeat every change of the page in the copies
-      if (m.target === figure && m.attributeName === 'class') { changed = performance.now(); if (near) catchUp(); return; }
-      (twins.get(m.target) || []).forEach(function (t) {
-        if (m.type === 'attributes') {
-          if (m.attributeName === 'id' || m.attributeName === 'aria-controls') return;
-          var v = m.target.getAttribute(m.attributeName);
-          if (v === null) t.removeAttribute(m.attributeName); else t.setAttribute(m.attributeName, v);
-        } else if (m.type === 'characterData') t.data = m.target.data;
-        else {
-          t.textContent = '';
-          m.target.childNodes.forEach(function (n) { var c = n.cloneNode(true); pair(n, c); t.appendChild(c); });
-        }
-      });
+      box = { w: w, h: h, left: r.left, top: 8 + glass.offsetTop, shrink: shrink };      // 8px: where the bar rests once it has dropped
+      page.style.width = document.documentElement.clientWidth + 'px';
+      place();
     }
 
-    function measure() {   // line the copies up with the page behind the bar
-      var r = glass.getBoundingClientRect(), h = Math.round(r.height), cx = r.width * ANCHOR, cy = h / 2;
-      if (!r.width || !h) return;
-      var top = 8 + glass.offsetTop;      // 8px: where the bar rests once it has dropped
-      lens.style.setProperty('--lens-page', document.documentElement.clientWidth + 'px');
-      strips.forEach(function (s) {
-        var y0 = s.below ? h - s.to : s.from, y1 = s.to === null ? h - s.from : s.below ? h - s.from : s.to;
-        var a = look(y0, h, s.bend), b = look(y1, h, s.bend), stretch = (y1 - y0) / (b - a);
-        if (!(Math.abs(stretch) < 8)) stretch = stretch < 0 ? -8 : 8;
-        s.box.style.top = y0 + 'px'; s.box.style.height = y1 - y0 + 'px';
-        s.fit.style.transform = 'translate(' + (cx - ZOOM * (r.left + cx)) + 'px,' + stretch * (cy - ZOOM * (top + cy) - a) + 'px) scale(' + ZOOM + ')';
-        s.stretch = stretch; s.fit.style.setProperty('--stretch', stretch);   // used by the page copy and by the scroll (see the styles)
-      });
-      if (!follows) place();
-    }
-    function place() { strips.forEach(function (s) { s.slide.style.transform = 'translateY(' + -window.scrollY * s.stretch + 'px)'; }); }   // older browsers
-
+    var filter;
     function start() {
-      if (lens) return;
-      build(function () {
-        nav.classList.add('has-lens');
-        if (figure && window.IntersectionObserver) new IntersectionObserver(function (seen) {
-          near = seen[seen.length - 1].isIntersecting; catchUp();
-        }, { rootMargin: '0px 0px -70% 0px' }).observe(figure);
-        new ResizeObserver(measure).observe(glass);
-        window.addEventListener('resize', measure);
-        if (!follows) window.addEventListener('scroll', place, { passive: true });
-      });
+      if (filter) return;
+      filter = makeFilter(); copyPage(); measure();
+      nav.classList.add('has-lens');
+      new ResizeObserver(measure).observe(glass);
+      window.addEventListener('resize', measure);
+      if (sharp.addEventListener) sharp.addEventListener('change', measure);   // the window moved to another screen
+      window.addEventListener('scroll', place, { passive: true });
+      window.addEventListener('glide', place);   // sent by the script below for each step it takes
     }
     if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  })();
+</script>
+<script>
+  // Safari moves the page in one jump for every click of a mouse wheel; Chrome and Firefox glide there. This glides in Safari too, along Chrome's
+  // curve. Trackpads, touch and keys are smooth already and are left to the browser, as is everything when less motion is asked for.
+  (function () {
+    if (!/^Apple/.test(navigator.vendor)) return;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var from = 0, to = 0, start = 0, length = 0, slope = 0, moving = false, asked = false, shown = 0, last = -1e4;
+
+    // A wheel reports lines, in steps of 1/65536, at 40px a line. A trackpad reports whole pixels.
+    function wheel(e) {
+      var steps = e.deltaY * 65536 / 40;
+      return e.deltaY !== 0 && Math.abs(steps - Math.round(steps)) < 0.01 && (e.deltaY % 1 !== 0 || e.deltaY % 40 === 0);
+    }
+    // the curve: ease in and out, picking up at the speed the page already has
+    function ease(x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t, u;
+      for (var i = 0; i < 24; i++) {
+        t = (lo + hi) / 2; u = 1 - t;
+        if (3 * u * u * t * 0.42 + 3 * u * t * t * 0.58 + t * t * t < x) lo = t; else hi = t;
+      }
+      return 3 * u * u * t * 0.42 * slope + 3 * u * t * t + t * t * t;
+    }
+    function at(now) { return from + (to - from) * ease((now - start) / length); }
+    function speed(now) { return now >= start + length ? 0 : (at(now + 0.5) - at(Math.max(start, now - 0.5))) / (now + 0.5 - Math.max(start, now - 0.5)); }
+
+    function ask() { if (!asked) { asked = true; requestAnimationFrame(frame); } }
+    function frame(now) {
+      asked = false;
+      if (!moving) return;
+      if (Math.abs(window.scrollY - shown) > 2) { moving = false; return; }   // something else moved the page: let it
+      window.scrollTo({ top: at(now), behavior: 'instant' });
+      shown = window.scrollY;
+      window.dispatchEvent(new Event('glide'));   // so the glass bar moves in this same frame
+      if (now >= start + length) moving = false; else ask();
+    }
+    function inner(node, down) {   // a box inside the page that can still scroll this way
+      for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+        if (node.scrollHeight > node.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(node).overflowY) &&
+            (down ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0)) return true;
+      }
+      return false;
+    }
+    function glide(e) {
+      var clock = performance.now(), now = Math.min(clock, Math.max(e.timeStamp, clock - 20)), same = now - last < 150;   // when the wheel moved, give or take a frame
+      if (!same && !wheel(e)) { listen(false); return; }   // a trackpad: step aside
+      last = now;
+      if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaX || calm.matches ||
+          (window.visualViewport && window.visualViewport.scale > 1.01) || inner(e.target, e.deltaY > 0)) { moving = false; return; }
+      e.preventDefault();
+      var was = moving, pace = was ? speed(now) : 0, here = was ? at(now) : window.scrollY;
+      var end = Math.max(0, Math.min((was ? to : here) + e.deltaY, document.documentElement.scrollHeight - window.innerHeight)), way = end - here;
+      if (Math.abs(way) < 0.5) return;
+      from = here; to = end; start = now;
+      length = Math.max(100, Math.min(200, 200 - (Math.abs(way) - 120) / 3.6));   // ms: long moves are quicker, as in Chrome
+      slope = Math.max(0, Math.min(pace * length / way, 1 / 0.42));
+      if (!was) { moving = true; shown = window.scrollY; ask(); }
+    }
+    function notice(e) { if (wheel(e)) { last = performance.now(); listen(true); } }   // the first click only tells us there's a wheel
+    // Only one of the two listens at a time, so a trackpad never waits for this script.
+    function listen(on) {
+      window.removeEventListener('wheel', on ? notice : glide, on ? { passive: true } : { passive: false });
+      window.addEventListener('wheel', on ? glide : notice, on ? { passive: false } : { passive: true });
+    }
+    ['pointerdown', 'keydown', 'click'].forEach(function (type) { window.addEventListener(type, function () { moving = false; }, { passive: true, capture: true }); });
+    listen(false);
   })();
 </script>
 <script>
