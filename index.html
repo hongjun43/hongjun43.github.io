@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-mono-300-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  // every visit shows the hero arranged one of four ways, each equally likely (see the hero rules at the end of the stylesheet)
-  document.documentElement.classList.add(['hero-photo-left', 'hero-photo-right', 'hero-centred', 'hero-photo-above'][Math.floor(Math.random() * 4)]);
+  // the hero is always arranged one way: photo left
+  document.documentElement.classList.add('hero-photo-left');
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('intro');
     window.setTimeout(function () { document.documentElement.classList.remove('intro', 'ready'); }, 5000);   // never leave text hidden
@@ -390,8 +390,8 @@ h1 {
   .dated-list li.single { grid-template-columns: 1fr; }
   .footer-links { flex-wrap: wrap; }
 }
-/* the hero is arranged one of four ways, each equally likely, picked on every visit by the script in
-   <head>: photo on the left (the default), photo on the right, centred under the photo, or photo above on the left */
+/* the hero can be arranged one of four ways, set by the class that the script in <head> adds:
+   photo on the left (the default, and the one in use), photo on the right, centred under the photo, or photo above on the left */
 @media (min-width: 851px) {
   .hero-photo-right .hero { grid-template-columns: minmax(0, 700px) minmax(280px, 330px); }
   .hero-photo-right .hero-copy { grid-column: 1; }
