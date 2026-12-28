@@ -535,6 +535,14 @@ h1 {
 /* the lines that light up on hover: softer than the figure */
 .hero::after, .section::after { background: linear-gradient(90deg, #5b93e9 20%, #8877e4 80%, #f6b194); }
 .interest-list li::before, .dated-list li::before { background: linear-gradient(#5b93e9 20%, #8877e4 80%, #f6b194); }
+@media (min-width: 1040px) and (max-width: 1139px) {   /* a little tighter, so all five buttons fit on one line */
+  :where(.hero-photo-left, .hero-photo-right) .hero { column-gap: 40px; }
+  :where(.hero-photo-left, .hero-photo-right) .actions { gap: 8px; }
+  :where(.hero-photo-left, .hero-photo-right) .actions .btn { font-size: 14px; gap: 5px; padding: 0 12px; }
+}
+@media (min-width: 851px) and (max-width: 1039px) {   /* no room for one line: three buttons, then two */
+  :where(.hero-photo-left, .hero-photo-right) .actions { max-width: 505px; }
+}
 
 .btn .swap { display: grid; }
 .btn .swap svg { grid-area: 1 / 1; transition: opacity 180ms ease, transform 260ms var(--ease); }
