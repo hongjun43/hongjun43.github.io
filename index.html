@@ -554,6 +554,8 @@ h1 {
 }
 .nav-dot.is-on { opacity: 1; scale: 1; }
 @media (max-width: 640px) { .nav-dot { display: none; } }
+/* in the top bar only .is-touched draws the line, because phones leave :hover on whatever was tapped last */
+.brand:hover:not(.is-touched)::after, .nav-links a:not(.btn):hover:not(.is-touched)::after { transform: scaleX(0); transform-origin: right; }
 @media (min-width: 1040px) and (max-width: 1139px) {   /* a little tighter, so all five buttons fit on one line */
   :where(.hero-photo-left, .hero-photo-right) .hero { column-gap: 40px; }
   :where(.hero-photo-left, .hero-photo-right) .actions { gap: 8px; }
@@ -760,10 +762,21 @@ h1 {
 </script>
 <script>
   // Phones have no pointer to hover with, so a tap stands in: whatever you tap shows its hover
-  // effect until you tap somewhere else. A swipe to scroll does not count as a tap.
+  // effect until you tap somewhere else, or for a moment in the top bar, which stays on screen.
+  // A swipe to scroll does not count as a tap.
   (function () {
     var HOVERABLE = '.interest-list li, .dated-list li, .portrait, .btn, .prose a, .news-paper, .brand, .nav-links a, .footer a';
-    var touched = null, start = null;
+    var BAR = '.brand, .nav-links a:not(.btn)', HOLD = 700;   // ms: 350 for the line to draw, then as long again
+    var touched = null, start = null, timer = 0;
+    function touch(el) {
+      window.clearTimeout(timer);
+      if (el !== touched) {
+        if (touched) touched.classList.remove('is-touched');
+        touched = el;
+        if (el) el.classList.add('is-touched');
+      }
+      if (el && el.matches(BAR)) timer = window.setTimeout(function () { touch(null); }, HOLD);
+    }
     document.addEventListener('pointerdown', function (e) {
       start = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
     }, { passive: true });
@@ -772,11 +785,7 @@ h1 {
       var tap = start && Math.abs(e.clientX - start.x) < 10 && Math.abs(e.clientY - start.y) < 10;
       start = null;
       if (!tap) return;
-      var el = e.target.closest ? e.target.closest(HOVERABLE) : null;
-      if (el === touched) return;
-      if (touched) touched.classList.remove('is-touched');
-      touched = el;
-      if (el) el.classList.add('is-touched');
+      touch(e.target.closest ? e.target.closest(HOVERABLE) : null);
     }, { passive: true });
   })();
 </script>
