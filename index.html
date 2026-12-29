@@ -569,15 +569,36 @@ h1 {
 .btn .swap svg { grid-area: 1 / 1; transition: opacity 180ms ease, transform 260ms var(--ease); }
 .btn .swap svg + svg { opacity: 0; transform: scale(0.6); }
 @media (hover: hover) {
-  .btn.can-copy:hover .swap svg { opacity: 0; transform: scale(0.6); }
-  .btn.can-copy:hover:not(.is-copied) .swap .sign-copy { opacity: 1; transform: none; }
+  .btn.can-copy:not(.just-copied):hover .swap svg { opacity: 0; transform: scale(0.6); }
+  .btn.can-copy:not(.just-copied):hover:not(.is-copied) .swap .sign-copy { opacity: 1; transform: none; }
 }
 .btn.can-copy.is-copied .swap svg { opacity: 0; transform: scale(0.6); }
 .btn.btn.can-copy.is-copied .swap .sign-done { opacity: 1; transform: none; }
-.actions .btn.is-copied, .nav-links .btn.is-copied { padding: 0; justify-content: center; }
 .copy-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.btn.is-copied .btn-word { font-size: 0.88em; }
-.actions .btn.btn.is-copied { gap: 5px; }
+.btn-word { position: relative; }
+.can-copy .btn-word::after {
+  content: "Copied"; content: "Copied" / ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 0.88em; opacity: 0; visibility: hidden;
+}
+.is-copied .btn-word > span { opacity: 0; }
+.is-copied .btn-word::after { opacity: 1; visibility: visible; }
+.actions .is-copied .swap { transform: translateX(-0.225em); }
+@media (min-width: 481px) { .actions .is-copied .swap { transform: translateX(calc(1px - 0.225em)); } .actions .btn-word::after { margin-left: -1px; } }
+.flight { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; visibility: hidden; -webkit-user-select: none; user-select: none; }
+.is-flying > .flight { visibility: visible; }
+.is-flying > .swap, .is-flying > .btn-word { opacity: 0; }
+.lens .is-flying > .swap, .lens .is-flying > .btn-word { opacity: 1; }
+.nav-links .btn { isolation: isolate; }
+.nav-links .btn > * { z-index: 1; }
+.nav-links .btn.btn::after {
+  inset: 0; padding: 0; opacity: 0; -webkit-mask: none; mask: none; transition-duration: 300ms;
+  background: radial-gradient(46% 95% at 10% 108%, rgba(60, 140, 255, 0.85), transparent), radial-gradient(42% 90% at 38% 112%, rgba(135, 95, 255, 0.8), transparent), radial-gradient(42% 90% at 66% 112%, rgba(230, 85, 170, 0.75), transparent), radial-gradient(44% 95% at 92% 108%, rgba(255, 135, 65, 0.8), transparent);
+}
+.nav-links .btn.btn.is-touched::after { opacity: 0.6; }
+@media (hover: hover) { .nav-links .btn.btn:hover::after { opacity: 0.6; } }
+@media (hover: none) {   /* once "Email" is back the button is as it was, though phones leave :hover on it */
+  .btn.can-copy:hover:not(.is-touched) { box-shadow: none; }
+  .btn.can-copy:hover:not(.is-touched)::after { opacity: 0; }
+}
 </style>
 <script data-goatcounter="https://hongjun43.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <noscript><style>.paper-toggle { display: none; }</style></noscript>
@@ -593,7 +614,7 @@ h1 {
       <a href="#research">Research</a>
       <a href="#publications">Publications</a>
       <a href="#news">News</a>
-      <a class="btn btn-dark btn-sm" href="mailto:hong_jun.lee@kcl.ac.uk"><span class="btn-word">Email</span></a>
+      <a class="btn btn-dark btn-sm" href="mailto:hong_jun.lee@kcl.ac.uk"><span class="btn-word"><span>Email</span></span></a>
     </div>
   </div>
 </nav>
@@ -605,7 +626,7 @@ h1 {
       <h1>Hong Jun Lee</h1>
       <p class="introduction">I’m a first‑year PhD student in Computer Science at King’s College London.<br>I work on reinforcement learning and multi-agent systems, currently focusing on meta-reinforcement learning.</p>
       <div class="actions">
-      <a class="btn btn-dark" href="mailto:hong_jun.lee@kcl.ac.uk"><span class="swap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg><svg class="sign-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6.5A2.5 2.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5"/></svg><svg class="sign-done" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="btn-word">Email</span></a>
+      <a class="btn btn-dark" href="mailto:hong_jun.lee@kcl.ac.uk"><span class="swap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg><svg class="sign-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6.5A2.5 2.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5"/></svg><svg class="sign-done" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="btn-word"><span>Email</span></span></a>
       <a class="btn btn-outline" href="cv.pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>CV</a>
       <a class="btn btn-outline" href="https://scholar.google.com/citations?user=jLqyD7MAAAAJ&amp;hl=en"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>Google Scholar<svg class="out" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
       <a class="btn btn-outline" href="https://www.linkedin.com/in/hongjunlee43/"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn<svg class="out" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
@@ -777,6 +798,7 @@ h1 {
       }
       if (el && el.matches(BAR)) timer = window.setTimeout(function () { touch(null); }, HOLD);
     }
+    document.addEventListener('settled', function (e) { if (e.target === touched) touch(null); });   // an Email button that has said "Copied"
     document.addEventListener('pointerdown', function (e) {
       start = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
     }, { passive: true });
@@ -1121,23 +1143,154 @@ h1 {
   // clipboard they stay ordinary mail links, like the address at the bottom of the page.
   (function () {
     if (!navigator.clipboard) return;
+    var IN = 590, UP = 1050, OUT = 1190;   // ms: to "Copied", how long it stays, and back to "Email"
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var said = document.body.appendChild(document.createElement('span'));
     said.className = 'copy-said'; said.setAttribute('role', 'status');
     document.querySelectorAll('.btn[href^="mailto:"]').forEach(function (link) {
       if (link.closest('.lens')) return;
-      var label = link.querySelector('.btn-word'), text = label.textContent, address = link.getAttribute('href').slice(7), timer = 0;
+      var address = link.getAttribute('href').slice(7), timer = 0, play = null;
+      function done() { said.textContent = ''; link.dispatchEvent(new CustomEvent('settled', { bubbles: true })); }   // the script for taps then lets go of the button
       link.classList.add('can-copy'); link.title = 'Copy ' + address;
       link.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         navigator.clipboard.writeText(address).then(function () {
-          if (!link.classList.contains('is-copied')) link.style.width = getComputedStyle(link).width;   // so the row does not move
-          link.classList.add('is-copied'); label.textContent = 'Copied'; said.textContent = address + ' copied';
-          window.clearTimeout(timer);
-          timer = window.setTimeout(function () { link.classList.remove('is-copied'); link.style.width = ''; label.textContent = text; said.textContent = ''; }, 1800);
+          said.textContent = address + ' copied';
+          if (!calm.matches) { play = play || flight(link, done); play(); return; }
+          link.classList.add('is-copied'); window.clearTimeout(timer);
+          timer = window.setTimeout(function () { link.classList.remove('is-copied'); done(); }, 1800);
         }, function () { window.location.href = link.href; });
       });
     });
+
+    function clamp(x) { return Math.min(1, Math.max(0, x)); }
+    function span(p, a, b) { return clamp((p - a) / (b - a)); }                       // 0 before a, 1 after b
+    function part(p, a, b) { var x = span(p, a, b); return x * x * (3 - 2 * x); }      // the same, starting and ending gently
+    function past(x) { x -= 1; return 1 + 2.7 * x * x * x + 1.7 * x * x; }             // goes a little too far, then settles
+    function mix(a, b, t) { return a + (b - a) * t; }
+    function curve(a, b, c, t) { return [0, 1].map(function (i) { return (1 - t) * (1 - t) * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i]; }); }
+    var PRISM = [[110, 175, 255], [160, 130, 255], [240, 120, 190], [255, 155, 90]];
+    function prism(x) { x = clamp((x - 0.12) / 0.76) * 3; var i = Math.min(2, Math.floor(x)); return PRISM[i].map(function (c, k) { return Math.round(mix(c, PRISM[i + 1][k], x - i)); }); }
+
+    // The envelope's flap, the tick and the fold of a paper plane are all three points, so one line is each of them in turn.
+    var FLAP = [3.5, 7.5, 12, 13.5, 20.5, 7.5], TICK = [5, 12.5, 9.5, 17, 19, 7.5], PLANE = [2.5, 9.5, 11, 13, 21.5, 2.5];
+    var LIGHT = 'radial-gradient(46% 95% at 10% 108%, rgba(60, 140, 255, .85), transparent), radial-gradient(42% 90% at 38% 112%, rgba(135, 95, 255, .8), transparent), ' +
+      'radial-gradient(42% 90% at 66% 112%, rgba(230, 85, 170, .75), transparent), radial-gradient(44% 95% at 92% 108%, rgba(255, 135, 65, .8), transparent)';
+
+    // It all plays on a sheet laid over the button, in a shadow root: the glass bar's copy of the page never sees it, so it has nothing to follow.
+    function flight(link, done) {
+      var host = document.createElement('span'), root = host.attachShadow({ mode: 'open' });
+      var word = link.querySelector('.btn-word > span'), swap = link.querySelector('.swap'), lit = !swap;   // the one in the top bar has no icon, and is lit
+      var state = 'rest', last = 0, p = 0, timer = 0, again = false, W, H, email, copied, svg, flap, box, wings, sign, x0, y0, shift, lamps;
+      host.className = 'flight'; host.setAttribute('aria-hidden', 'true'); link.appendChild(host);
+
+      function build() {
+        root.innerHTML = '<style>b, svg, i { position: absolute; left: 0; top: 0; } b { font-weight: inherit; white-space: pre; } svg { overflow: visible; } i { width: 100%; height: 100%; opacity: 0; background: ' + LIGHT + '; }</style>' + (lit ? '<i></i><i></i>' : '');
+        var o = host.getBoundingClientRect(), css = getComputedStyle(host), k; W = parseFloat(css.width); H = parseFloat(css.height); k = o.width / W;
+        function box4(el) { var r = el.getBoundingClientRect(); return { x: (r.left - o.left) / k, y: (r.top - o.top) / k, w: r.width / k, h: r.height / k }; }
+        function text(t, size) { var b = document.createElement('b'), s = b.appendChild(document.createElement('span')); s.textContent = t; b.style.fontSize = size; root.appendChild(b); return b; }
+        function spell(t, size, x, mid) {   // one box per letter, exactly where the word has it: x is where the word starts, mid the middle of its line
+          return t.split('').map(function (c, i) {   // worked out from widths, because Safari rounds the place of a single letter to whole pixels
+            var b = text(c, size), own = box4(b.firstChild), upTo = text(t.slice(0, i + 1), size), at = x + box4(upTo.firstChild).w - own.w;
+            upTo.remove(); b.style.left = at - own.x + 'px'; b.style.top = mid - own.h / 2 - own.y + 'px'; b.mid = (at + own.w / 2) / W; return b;
+          });
+        }
+        var e = box4(word), whole = text('Copied', '0.88em'), wide = box4(whole.firstChild).w, room = swap ? 16 + 5 : 0, left = (W - room - wide) / 2; whole.remove();
+        email = spell(word.textContent, '', e.x, e.y + e.h / 2);
+        copied = spell('Copied', '0.88em', left + room, e.y + e.h / 2);
+        lamps = root.querySelectorAll('i');
+        if (!swap) return;
+        var r = swap.getBoundingClientRect(), old = swap.querySelector('.sign-copy'); x0 = (r.left - o.left) / k; y0 = (r.top - o.top) / k; shift = left - x0;
+        svg = root.appendChild(swap.firstElementChild.cloneNode(true)); svg.style.left = x0 + 'px'; svg.style.top = y0 + 'px';
+        box = svg.querySelector('rect'); flap = svg.querySelector('path');
+        wings = ['M21.5 2.5L2.5 9.5', 'M21.5 2.5L15 21.5L11 13'].map(function (d) { var w = svg.appendChild(flap.cloneNode()); w.setAttribute('d', d); return w; });
+        sign = getComputedStyle(old).opacity > 0.5 ? [].map.call(old.children, function (s) { return svg.appendChild(s.cloneNode()); }) : [];   // under a mouse the envelope is a copy sign
+        [box].concat(wings, sign).forEach(function (s) { s.setAttribute('pathLength', 1); });
+      }
+
+      function put(b, o, x, y, turn) { b.style.opacity = o; b.style.transform = x || y || turn ? 'translate(' + x + 'px,' + y + 'px) rotate(' + (turn || 0) + 'deg)' : ''; }
+      function draw(s, v) { s.style.strokeDasharray = v > 0.999 ? 'none' : v + ' 2'; s.style.opacity = v < 0.07 ? 0 : 1; }
+      function icon(o) {
+        var t = o.tick || 0, g = o.plane || 0, P = FLAP.map(function (v, i) { return (v * (1 - t - g) + TICK[i] * t + PLANE[i] * g).toFixed(2); });
+        flap.setAttribute('d', 'M' + P[0] + ' ' + P[1] + 'L' + P[2] + ' ' + P[3] + 'L' + P[4] + ' ' + P[5]);
+        flap.style.opacity = o.line === undefined ? 1 : o.line;
+        draw(box, o.box || 0); wings.forEach(function (w) { draw(w, o.wings || 0); }); sign.forEach(function (s) { draw(s, o.sign || 0); });
+        svg.style.transform = !o.x && !o.y && !o.turn && (o.size || 1) === 1 ? '' : 'translate(' + (o.x || 0) + 'px,' + (o.y || 0) + 'px) rotate(' + (o.turn || 0) + 'deg) scale(' + (o.size || 1) + ')';
+      }
+      function heat(b, x, z) {   // a letter in the prism's colour for where it is, cooling to white
+        if (!lit) return;
+        var c = prism(x); b.style.color = z ? 'rgb(' + c.map(function (v) { return Math.round(mix(255, v, 0.85 * z)); }) + ')' : ''; b.style.textShadow = z ? '0 0 7px rgba(' + c + ',' + 0.9 * z + ')' : '';
+      }
+      function lamp(i, x, z) {
+        if (!lit) return;
+        var m = 'radial-gradient(58px 46px at ' + x.toFixed(1) + 'px 70%, #000 15%, transparent)', s = lamps[i].style; s.opacity = z; s.webkitMaskImage = m; s.maskImage = m;
+      }
+
+      // the icon snaps to a tick, then "Copied" comes out of it
+      function there(p) {
+        if (swap) {
+          var own = sign.length, t = p < 0.12 ? 0 : past(span(p, 0.12, 0.4)), gone = 1 - part(p, 0.06, 0.26);
+          icon({ x: shift * part(p, 0.12, 0.4), tick: own ? 1 : t, line: own ? part(p, 0.12, 0.24) : 1, box: own ? 0 : gone, sign: own ? gone : 0, size: 1 - 0.2 * Math.sin(Math.PI * span(p, 0, 0.24)) + 0.16 * Math.sin(Math.PI * span(p, 0.24, 0.5)) });
+        }
+        function warm(x) { return part(p, 0.04 + 0.14 * x, 0.24 + 0.14 * x) * (1 - part(p, 0.64 + 0.14 * x, 0.86 + 0.14 * x)); }
+        email.forEach(function (b, i) { var a = 0.02 * (4 - i), u = part(p, 0.04 + a, 0.24 + a); put(b, 1 - u, -5 * u, 0); heat(b, b.mid, warm(b.mid)); });
+        copied.forEach(function (b, i) { var u = span(p, 0.36 + 0.06 * i, 0.64 + 0.06 * i); put(b, part(u, 0, 1), -7 * (1 - past(u)), 0); heat(b, b.mid, warm(b.mid)); });
+        lamp(0, mix(-10, W + 10, part(p, 0, 1)), Math.sin(Math.PI * p)); lamp(1, 0, 0);
+      }
+
+      // big button: "Copied" slips into the tick as it folds into a paper plane, which flies off, comes back round and unfolds into the envelope
+      function plane(q) {
+        var cx = x0 + 8, cy = y0 + 8, fold = part(q, 0.06, 0.22), dip = part(q, 0.14, 0.27) * (1 - part(q, 0.27, 0.36)), to, t;
+        if (q < 0.57) {
+          t = Math.pow(span(q, 0.25, 0.55), 1.9); to = curve([cx + shift, cy], [W * 0.62, cy + 5], [W + 14, -15], t);
+          icon({ x: to[0] - 3 * dip - cx, y: to[1] + 2.5 * dip - cy, turn: 9 * dip + 26 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - t), tick: 1 - fold, plane: fold, wings: part(q, 0.1, 0.24) });
+        } else {
+          t = 1 - Math.pow(1 - span(q, 0.57, 0.85), 2.6); to = curve([-15, H + 8], [cx * 0.55, cy + 9], [cx, cy], t);
+          icon({ x: to[0] - cx, y: to[1] - cy, turn: 24 * Math.sin(Math.PI * t) * (1 - t), plane: 1 - past(span(q, 0.74, 0.95)), wings: 1 - part(q, 0.74, 0.84), box: part(q, 0.79, 0.97) });
+        }
+        copied.forEach(function (b, i) { var a = 0.025 * (5 - i), u = part(q, a, 0.13 + a); put(b, 1 - u, -8 * u, 0); });
+        email.forEach(function (b, i) { var u = span(q, 0.72 + 0.03 * i, 0.88 + 0.03 * i); put(b, part(u, 0, 1), -7 * (1 - past(u)), 0); });
+      }
+
+      // top bar: the letters take off to the top right one after another and "Email" glides in from the bottom left, and the light goes with them
+      function letters(q) {
+        function away(n) { var a = 0.03 * n, w = part(q, a, a + 0.14) * (1 - part(q, a + 0.14, a + 0.2)), t = Math.pow(span(q, a + 0.1, a + 0.42), 2.4); return [-3 * w + W * 0.95 * t, 2 * w - H * 0.95 * t * (0.35 + 0.65 * t), 5 * w - 20 * t]; }
+        function home(n) { var a = 0.42 + 0.03 * n, e = Math.pow(1 - span(q, a, a + 0.43), 3); return [-W * 0.95 * e, H * 0.95 * e * (0.35 + 0.65 * e), -20 * e]; }
+        copied.forEach(function (b, i) { var n = 5 - i, m = away(n); put(b, m[0] > W * 0.9 ? 0 : 1, m[0], m[1], m[2]); heat(b, b.mid + m[0] / W, part(q, 0.03 * n, 0.03 * n + 0.16)); });
+        email.forEach(function (b, i) { var n = 4 - i, m = home(n); put(b, q < 0.42 ? 0 : 1, m[0], m[1], m[2]); heat(b, b.mid + m[0] / W, 1 - part(q, 0.62 + 0.03 * n, 0.88 + 0.03 * n)); });
+        lamp(0, W / 2 + away(2)[0], part(q, 0.02, 0.18) * (1 - part(q, 0.46, 0.6))); lamp(1, W / 2 + home(2)[0], part(q, 0.42, 0.56) * (1 - part(q, 0.74, 1)));
+      }
+
+      function start() {
+        state = 'in'; p = 0; last = 0; link.classList.add('is-copied');
+        var dip = []; for (var i = 0; i <= 12; i++) { var x = i / 24; dip.push({ scale: String(1 - 0.06 * (x < 0.14 ? part(x, 0, 0.14) : 1 - past(span(x, 0.14, 0.5)))) }); }
+        if (link.animate) link.animate(dip, IN / 2);   // the button itself goes down and up
+        window.requestAnimationFrame(step);
+      }
+      function step(now) {
+        var dt = last ? now - last : 0; last = now;
+        if (state === 'in') {
+          p = Math.min(1, p + dt / IN); there(p);
+          if (p === 1) { state = 'up'; timer = window.setTimeout(leave, UP); return; }
+        } else {
+          p = Math.min(1, p + dt * (again ? 2.5 : 1) / OUT); (swap ? plane : letters)(p);   // clicked again on the way back: hurry home, then say it again
+          if (p > 0.5 && link.classList.contains('is-copied')) link.classList.remove('is-copied');
+          if (p === 1) { if (again) { again = false; start(); } else rest(); return; }
+        }
+        window.requestAnimationFrame(step);
+      }
+      function leave() { state = 'out'; p = 0; last = 0; window.requestAnimationFrame(step); }
+      function rest() {
+        state = 'rest'; link.classList.remove('is-flying'); if (!link.matches(':hover')) link.classList.remove('just-copied'); done();
+      }
+      link.addEventListener('mouseleave', function () { if (state === 'rest') link.classList.remove('just-copied'); });   // until the mouse has left, the envelope stays an envelope
+      return function () {
+        if (state === 'up') { window.clearTimeout(timer); timer = window.setTimeout(leave, UP); }
+        else if (state === 'out') again = true;
+        else if (state === 'rest') { build(); there(0); link.classList.add('is-flying', 'just-copied'); start(); }
+      };
+    }
   })();
 </script>
 </body>
